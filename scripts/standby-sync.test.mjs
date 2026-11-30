@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -713,7 +713,7 @@ const cfReply = (body, status = 400) => async () => new Response(
   typeof body === "string" ? body : JSON.stringify(body), { status });
 test("Cloudflare HTTP 400 identifies each read operation and validation code", async () => {
   for (const [suffix, operation] of [["", "pages.project.read"],
-    ["/deployments?env=preview&per_page=100", "pages.deployments.list"]]) {
+    ["/deployments?env=preview&per_page=25", "pages.deployments.list"]]) {
     const cf = cloudflareApi(cfAccount, cfToken, cfReply({ success: false,
       errors: [{ code: 1001, message: "Invalid query parameters" }] }));
     await assert.rejects(cf(suffix), (e) => {
@@ -755,16 +755,16 @@ test("Cloudflare diagnostics suppress credentials, headers, account data and log
 test("Cloudflare successful reads retain URL, auth, redirect and history restrictions", async () => {
   const cf = cloudflareApi(cfAccount, cfToken, async (url, options) => {
     assert.equal(url, "https://api.cloudflare.com/client/v4/accounts/" + cfAccount +
-      "/pages/projects/digital-lab-backup/deployments?env=preview&per_page=100");
+      "/pages/projects/digital-lab-backup/deployments?env=preview&per_page=25&page=1");
     assert.equal(options.headers.Authorization, "Bearer " + cfToken);
     assert.equal(options.redirect, "error"); assert(options.signal);
     assert.equal(options.method, undefined);
     return new Response(JSON.stringify({success: true, result: []}));
   });
-  assert.deepEqual(await cf("/deployments?env=preview&per_page=100"), []);
+  assert.deepEqual(await cf("/deployments?env=preview&per_page=25"), []);
   await assert.rejects(cf("/unsafe"));
   await assert.rejects(cloudflareApi(cfAccount, cfToken, cfReply({success: true,
-    result: [], result_info: {total_count: 101}}, 200))(""), /bounded lookup/);
+    result: [], result_info: {page: 2}}, 200))("/deployments?env=preview&per_page=25"), /pagination/);
 });
 test("project/list HTTP failures prevent uploads even when final integrity read fails", async () => {
   for (const failAt of [1, 2]) {
@@ -795,4 +795,170 @@ test("both finally checks preserve smoke failure and separately retain integrity
     assert.match(e.message, /additional integrity-check failure/); return true;
   });
   assert.equal(reads, 3); assert.equal(s.writes(), 0);
+});
+
+const listPath = "/deployments?env=preview&per_page=25";
+const otherRows = (n, offset = 0) => Array.from({length: n}, (_, i) => deployment({
+  id: "other-" + (offset + i), deployment_trigger: {metadata: {branch: "ci-test"}},
+}));
+function pagedClient(pages, {failPage, metadata} = {}) {
+  const calls = [];
+  const cf = cloudflareApi(cfAccount, cfToken, async (url, options) => {
+    assert.equal(options.redirect, "error");
+    const u = new URL(url);
+    if (!u.pathname.endsWith("/deployments")) return Response.json({success: true, result: project});
+    assert.equal(u.searchParams.get("per_page"), "25");
+    assert.equal(u.searchParams.get("env"), "preview");
+    const page = Number(u.searchParams.get("page")); calls.push(page);
+    if (page === failPage) return Response.json({success: false, errors: [
+      {code: 8000024, message: cfToken}]}, {status: 400});
+    const result = pages[page - 1] ?? [];
+    return Response.json({success: true, result, result_info: metadata ? metadata(page, result) :
+      {page, per_page: 25, count: result.length}});
+  });
+  return {cf, calls};
+}
+test("pagination: HTTP 200 empty history terminates; short page requires an empty successor", async () => {
+  for (const rows of [[], [deployment()]]) {
+    const p = pagedClient([rows]);
+    assert.deepEqual(await p.cf(listPath), rows); assert.deepEqual(p.calls, rows.length ? [1, 2] : [1]);
+  }
+});
+test("pagination: later Standby match reuses correct identity without duplicate upload", async () => {
+  const p = pagedClient([otherRows(25), [deployment()]]);
+  const s = scenario(); s.args.cf = p.cf;
+  const r = await synchronize(s.args);
+  assert.equal(r.deployment, "dep-1"); assert.equal(r.uploaded, false);
+  assert.equal(s.writes(), 0); assert.deepEqual(p.calls, [1, 2, 3]);
+});
+test("pagination: older pending record blocks even after healthy first-page match", async () => {
+  const p = pagedClient([[deployment(), ...otherRows(24)], [deployment({
+    id: "pending-old", created_on: "2026-11-21T10:00:00Z", latest_stage: {status: "active"},
+  })]]);
+  const s = scenario(); s.args.cf = p.cf;
+  await assert.rejects(synchronize(s.args), /Pending.*uncertain/);
+  assert.equal(s.writes(), 0); assert.deepEqual(p.calls, [1, 2, 3]);
+});
+test("pagination: malformed metadata and repeated pages fail closed without private text", async () => {
+  for (const info of [{page: 2}, {per_page: 100}, {count: "private"}, {total_count: -1},
+    {total_pages: "private"}, null]) {
+    const p = pagedClient([[]], {metadata: () => info});
+    await assert.rejects(p.cf(listPath), e => {
+      assert.match(e.message, /Unexpected pagination/); assert(!e.message.includes("private")); return true;
+    });
+  }
+  const p = pagedClient([otherRows(25), otherRows(25)]);
+  await assert.rejects(p.cf(listPath), /Unexpected pagination/);
+});
+test("pagination: contradictory page metadata and malformed history cannot authorize upload", async () => {
+  for (const p of [pagedClient([otherRows(25), []], {metadata: page => ({page: page === 2 ? 1 : page})}),
+    pagedClient([[deployment({created_on: "bad"})]]),
+    pagedClient([[deployment({deployment_trigger: null})]])]) {
+    const s = scenario(); s.args.cf = p.cf;
+    await assert.rejects(synchronize(s.args), /Unexpected pagination/); assert.equal(s.writes(), 0);
+  }
+});
+test("pagination: ten full pages fail closed even when a matching deployment exists", async () => {
+  const pages = Array.from({length: 10}, (_, i) => otherRows(25, i*25));
+  pages[0][0] = deployment();
+  const p = pagedClient(pages), s = scenario(); s.args.cf = p.cf;
+  await assert.rejects(synchronize(s.args), /bounded lookup.*10 pages of 25/);
+  assert.equal(p.calls.length, 10); assert.equal(s.writes(), 0);
+});
+test("pagination: HTTP 400 on a later page is terminal and redacts credentials", async () => {
+  const p = pagedClient([otherRows(25)], {failPage: 2});
+  const s = scenario(); s.args.cf = p.cf;
+  await assert.rejects(synchronize(s.args), e => {
+    assert.match(e.message, /pages.deployments.list: HTTP 400; code=8000024/);
+    assert(!e.message.includes(cfToken)); assert(!e.message.includes(cfAccount)); return true;
+  });
+  assert.deepEqual(p.calls, [1, 2]); assert.equal(s.writes(), 0);
+});
+test("pagination: upload reconciles an exact later-page match once, even after lost response", async () => {
+  let uploaded = false, writes = 0;
+  const empty = pagedClient([[]]), after = pagedClient([otherRows(25), [deployment()]]);
+  const s = scenario(); s.args.cf = suffix => (uploaded ? after.cf : empty.cf)(suffix);
+  s.args.upload = async () => { writes++; uploaded = true; throw Error("lost response"); };
+  const r = await synchronize(s.args);
+  assert.equal(r.uploaded, true); assert.equal(writes, 1); assert.deepEqual(after.calls, [1, 2, 3]);
+});
+test("pagination: reconciliation read failure never retries an upload", async () => {
+  let uploaded = false, writes = 0;
+  const empty = pagedClient([[]]), after = pagedClient([otherRows(25)], {failPage: 2});
+  const s = scenario(); s.args.cf = suffix => (uploaded ? after.cf : empty.cf)(suffix);
+  s.args.upload = async () => { writes++; uploaded = true; };
+  await assert.rejects(synchronize(s.args), /HTTP 400/); assert.equal(writes, 1);
+});
+
+test("pagination: 225 records plus empty page finish at page ten; malformed totals are rejected", async () => {
+  const pages = Array.from({length: 9}, (_, i) => otherRows(25, i*25));
+  const p = pagedClient(pages);
+  assert.equal((await p.cf(listPath)).length, 225); assert.equal(p.calls.length, 10);
+  for (const metadata of [() => ({total_pages: -1}), () => ({total_count: "private"})])
+    await assert.rejects(pagedClient([[deployment()]], {metadata}).cf(listPath), /Unexpected pagination/);
+});
+test("pagination: later-page divergent history still prevents overwrite", async () => {
+  const p = pagedClient([otherRows(25), [deployment()]]);
+  const s = scenario([], {newer: true}); s.args.cf = p.cf;
+  await assert.rejects(synchronize(s.args), /newer or divergent/); assert.equal(s.writes(), 0);
+});
+test("pagination: latest is chosen by date across pages, never by position", async () => {
+  const old = deployment({id: "old", created_on: "2026-11-20T10:00:00Z",
+    latest_stage: {status: "failure"}});
+  const p = pagedClient([[old, ...otherRows(24)], [deployment()]]);
+  const s = scenario(); s.args.cf = p.cf;
+  assert.equal((await synchronize(s.args)).deployment, "dep-1"); assert.equal(s.writes(), 0);
+});
+test("pagination: later-page identity violations and ambiguous dates fail closed", async () => {
+  for (const rows of [[deployment({environment: "production"})],
+    [deployment(), deployment({id: "ambiguous"})]]) {
+    const p = pagedClient([otherRows(25), rows]); const s = scenario(); s.args.cf = p.cf;
+    await assert.rejects(synchronize(s.args), /Wrong Cloudflare environment|Ambiguous latest/);
+    assert.equal(s.writes(), 0);
+  }
+});
+test("pagination: duplicate exact upload identities are ambiguous, never selected arbitrarily", async () => {
+  let uploaded = false, writes = 0;
+  const empty = pagedClient([[]]), after = pagedClient([[deployment(), deployment({id: "duplicate"})]]);
+  const s = scenario(); s.args.cf = suffix => (uploaded ? after.cf : empty.cf)(suffix);
+  s.args.upload = async () => {writes++; uploaded = true;};
+  await assert.rejects(synchronize(s.args), /Ambiguous upload outcome/); assert.equal(writes, 1);
+});
+
+test("pagination: filtered response accepts larger unfiltered total_count after empty successor", async () => {
+  const p = pagedClient([[deployment()]], {metadata: (page, result) => ({
+    page, per_page: 25, count: result.length, total_pages: 1, total_count: 2,
+  })});
+  const s = scenario(); s.args.cf = p.cf;
+  const r = await synchronize(s.args);
+  assert.equal(r.deployment, "dep-1"); assert.equal(s.writes(), 0);
+  assert.deepEqual(p.calls, [1, 2]);
+});
+test("pagination: totals never stop traversal, including after a short intermediate page", async () => {
+  const pending = deployment({id: "pending-later", latest_stage: {status: "active"},
+    created_on: "2026-11-20T10:00:00Z"});
+  const p = pagedClient([[deployment()], [pending]], {metadata: page => ({
+    page, per_page: 25, count: 100, total_count: page === 1 ? 2 : 400,
+    total_pages: page === 1 ? 1 : 50,
+  })});
+  const s = scenario(); s.args.cf = p.cf;
+  await assert.rejects(synchronize(s.args), /Pending.*uncertain/);
+  assert.equal(s.writes(), 0); assert.deepEqual(p.calls, [1, 2, 3]);
+});
+test("pagination: short tenth page still fails without an empty terminal page", async () => {
+  const pages = Array.from({length: 10}, (_, i) => otherRows(i === 9 ? 1 : 25, i*25));
+  const p = pagedClient(pages), s = scenario(); s.args.cf = p.cf;
+  await assert.rejects(synchronize(s.args), /bounded lookup/);
+  assert.equal(p.calls.length, 10); assert.equal(s.writes(), 0);
+});
+test("pagination: missing terminal page after upload never causes another upload", async () => {
+  let uploaded = false, writes = 0;
+  const empty = pagedClient([[]]);
+  const pages = Array.from({length: 10}, (_, i) => otherRows(1, i));
+  pages[0] = [deployment()];
+  const after = pagedClient(pages), s = scenario();
+  s.args.cf = suffix => (uploaded ? after.cf : empty.cf)(suffix);
+  s.args.upload = async () => {writes++; uploaded = true;};
+  await assert.rejects(synchronize(s.args), /bounded lookup/);
+  assert.equal(writes, 1); assert.equal(after.calls.length, 10);
 });
