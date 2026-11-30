@@ -18,6 +18,60 @@ import { inspectArtifact } from "./check-cloudflare-release.mjs";
 export const project = "digital-lab-backup",
   branch = "standby",
   origin = "https://standby.digital-lab-backup.pages.dev";
+// Untrusted provider messages are logged only when they match reviewed safe text.
+const safeMessages = new Set([
+  "Authentication error", "Invalid request", "Invalid query parameters",
+  "Permission denied", "Unauthorized", "Forbidden", "Invalid API token",
+]);
+export class CloudflareReadError extends Error {}
+export function cloudflareApi(account, token, fetcher = fetch) {
+  assert.match(account ?? "", /^[a-f0-9]{32}$/i);
+  assert.ok(token);
+  return async (suffix) => {
+    assert.ok(["", "/deployments?env=preview&per_page=100"].includes(suffix));
+    const operation = suffix ? "pages.deployments.list" : "pages.project.read";
+    let r;
+    try {
+      r = await fetcher(
+        "https://api.cloudflare.com/client/v4/accounts/" + account +
+          "/pages/projects/" + project + suffix,
+        { headers: { Authorization: "Bearer " + token }, redirect: "error",
+          signal: AbortSignal.timeout(15000) },
+      );
+    } catch {
+      throw new CloudflareReadError(operation + ": Cloudflare transport failed");
+    }
+    let b;
+    try { b = await r.json(); } catch { /* Never echo malformed bodies. */ }
+    if (!r.ok || b?.success !== true) {
+      const errors = Array.isArray(b?.errors) ? b.errors.slice(0, 3) : [];
+      const details = errors.map((e) => {
+        const code = Number.isSafeInteger(e?.code) && e.code >= 1000
+          ? String(e.code) : "unavailable";
+        const message = safeMessages.has(e?.message) &&
+          ![account, token].some((secret) => e.message.includes(secret))
+          ? e.message : "[redacted or unavailable]";
+        return "code=" + code + " message=" + message;
+      });
+      throw new CloudflareReadError(operation + ": HTTP " + r.status +
+        (details.length ? "; " + details.join("; ") : "; Cloudflare error details unavailable"));
+    }
+    assert.ok(b.result && typeof b.result === "object", "Malformed Cloudflare result: " + operation);
+    if (Array.isArray(b.result) && b.result_info?.total_count > 100)
+      throw Error("Deployment history exceeds bounded lookup; reconcile manually");
+    return b.result;
+  };
+}
+export async function integrityCheck(primary, check) {
+  try { await check(); } catch (secondary) {
+    if (!primary) throw secondary;
+    const detail = secondary instanceof CloudflareReadError
+      ? secondary.message : "Pages root/mapping integrity check failed";
+    throw new AggregateError([primary, secondary],
+      primary.message + "; additional integrity-check failure: " + detail,
+      { cause: primary });
+  }
+}
 export function checksum(data, expected) {
   assert.match(expected ?? "", /^[a-f0-9]{64}$/);
   assert.equal(
@@ -162,6 +216,7 @@ export async function synchronize({
 }) {
   await release();
   const before = projectIdentity(await cf(""));
+  let primaryError;
   try {
     const list = await cf("/deployments?env=preview&per_page=100");
     assert.ok(Array.isArray(list));
@@ -227,6 +282,7 @@ export async function synchronize({
         );
     }
     const deployed = deploymentIdentity(selected, id.sha);
+    let smokeError;
     try {
       await bounded(
         () =>
@@ -235,12 +291,15 @@ export async function synchronize({
           }),
         { attempts: 6, sleep },
       );
+    } catch (e) {
+      smokeError = e;
+      throw e;
     } finally {
-      assert.deepEqual(
+      await integrityCheck(smokeError, async () => assert.deepEqual(
         projectIdentity(await cf("")),
         before,
         "CRITICAL: Pages root or mapping changed",
-      );
+      ));
     }
     await release();
     return {
@@ -255,12 +314,15 @@ export async function synchronize({
       rootPreserved: true,
       smoke: "success",
     };
+  } catch (e) {
+    primaryError = e;
+    throw e;
   } finally {
-    assert.deepEqual(
+    await integrityCheck(primaryError, async () => assert.deepEqual(
       projectIdentity(await cf("")),
       before,
       "CRITICAL: Pages root or mapping changed",
-    );
+    ));
   }
 }
 if (
@@ -288,30 +350,7 @@ if (
     const account = process.env.CLOUDFLARE_ACCOUNT_ID;
     assert.match(account ?? "", /^[a-f0-9]{32}$/i);
     assert.ok(process.env.CLOUDFLARE_API_TOKEN);
-    const cf = async (suffix) => {
-      const r = await fetch(
-        "https://api.cloudflare.com/client/v4/accounts/" +
-          account +
-          "/pages/projects/" +
-          project +
-          suffix,
-        {
-          headers: {
-            Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN,
-          },
-          redirect: "error",
-          signal: AbortSignal.timeout(15000),
-        },
-      );
-      assert.ok(r.ok, "Cloudflare read failed: " + r.status);
-      const b = await r.json();
-      assert.equal(b.success, true);
-      if (Array.isArray(b.result) && b.result_info?.total_count > 100)
-        throw Error(
-          "Deployment history exceeds bounded lookup; reconcile manually",
-        );
-      return b.result;
-    };
+    const cf = cloudflareApi(account, process.env.CLOUDFLARE_API_TOKEN);
     const upload = async (message) => {
       const root = await mkdtemp(join(tmpdir(), "dl-standby-"));
       await cp("verified-standby", join(root, "site"), { recursive: true });
