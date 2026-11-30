@@ -705,3 +705,94 @@ test("workflow manual sync defaults off and retains independent switch and push 
   const sync = w.slice(w.indexOf("  sync-standby:"));
   for (const guard of ["github.event_name == 'push' ||", "inputs.sync_standby == true", "inputs.expected_sha == github.sha", "github.ref_protected", "CLOUDFLARE_STANDBY_SYNC_ENABLED == 'true'", "SYNC_STANDBY: "+"${{ inputs.sync_standby }}", "EXPECTED_SHA: "+"${{ inputs.expected_sha }}"]) assert(sync.includes(guard), guard);
 });
+
+
+const { cloudflareApi, CloudflareReadError } = await import("./sync-standby.mjs");
+const cfAccount = "1".repeat(32), cfToken = "synthetic-private-token";
+const cfReply = (body, status = 400) => async () => new Response(
+  typeof body === "string" ? body : JSON.stringify(body), { status });
+test("Cloudflare HTTP 400 identifies each read operation and validation code", async () => {
+  for (const [suffix, operation] of [["", "pages.project.read"],
+    ["/deployments?env=preview&per_page=100", "pages.deployments.list"]]) {
+    const cf = cloudflareApi(cfAccount, cfToken, cfReply({ success: false,
+      errors: [{ code: 1001, message: "Invalid query parameters" }] }));
+    await assert.rejects(cf(suffix), (e) => {
+      assert(e instanceof CloudflareReadError);
+      assert.equal(e.message, operation + ": HTTP 400; code=1001 message=Invalid query parameters");
+      return true;
+    });
+  }
+});
+test("Cloudflare permission failures remain terminal with safe details", async () => {
+  await assert.rejects(cloudflareApi(cfAccount, cfToken, cfReply({ success: false,
+    errors: [{code: 10000, message: "Authentication error"}] }, 403))(""),
+    /pages.project.read: HTTP 403; code=10000 message=Authentication error/);
+});
+test("Cloudflare malformed responses fail closed without echoing the body", async () => {
+  for (const body of ["<html>private</html>", null, [], {errors: "private"},
+    {errors: [null, {code: "private", message: {private: true}}]}]) {
+    await assert.rejects(cloudflareApi(cfAccount, cfToken, cfReply(body))(""), e => {
+      assert.match(e.message, /pages.project.read: HTTP 400/);
+      assert(!e.message.includes("private")); return true;
+    });
+  }
+  for (const body of ["not-json", {success: true}, {success: true, result: "private"}])
+    await assert.rejects(cloudflareApi(cfAccount, cfToken, cfReply(body, 200))(""));
+});
+test("Cloudflare diagnostics suppress credentials, headers, account data and log injection", async () => {
+  for (const message of [cfToken, cfAccount, "Authorization: Bearer " + cfToken,
+    "Cookie: session=private", "Invalid request\n::error::private", "https://private.example/?secret=value",
+    "Invalid request for account private", "Authentication error " + cfToken]) {
+    await assert.rejects(cloudflareApi(cfAccount, cfToken, cfReply({ errors: [
+      {code: 1000, message, headers: {Authorization: cfToken}}], private: cfToken }))(""),
+      e => { assert.equal(e.message,
+        "pages.project.read: HTTP 400; code=1000 message=[redacted or unavailable]"); return true; });
+  }
+  await assert.rejects(cloudflareApi(cfAccount, cfToken, async () => {
+    throw Error(cfToken);
+  })(""), /^Error: pages.project.read: Cloudflare transport failed$/);
+});
+test("Cloudflare successful reads retain URL, auth, redirect and history restrictions", async () => {
+  const cf = cloudflareApi(cfAccount, cfToken, async (url, options) => {
+    assert.equal(url, "https://api.cloudflare.com/client/v4/accounts/" + cfAccount +
+      "/pages/projects/digital-lab-backup/deployments?env=preview&per_page=100");
+    assert.equal(options.headers.Authorization, "Bearer " + cfToken);
+    assert.equal(options.redirect, "error"); assert(options.signal);
+    assert.equal(options.method, undefined);
+    return new Response(JSON.stringify({success: true, result: []}));
+  });
+  assert.deepEqual(await cf("/deployments?env=preview&per_page=100"), []);
+  await assert.rejects(cf("/unsafe"));
+  await assert.rejects(cloudflareApi(cfAccount, cfToken, cfReply({success: true,
+    result: [], result_info: {total_count: 101}}, 200))(""), /bounded lookup/);
+});
+test("project/list HTTP failures prevent uploads even when final integrity read fails", async () => {
+  for (const failAt of [1, 2]) {
+    const s = scenario(); let calls = 0;
+    const primary = new CloudflareReadError("primary HTTP 400"), secondary = new CloudflareReadError("pages.project.read: HTTP 403");
+    s.args.cf = async () => { calls++; if (calls === failAt) throw primary;
+      if (calls > failAt) throw secondary; return project; };
+    await assert.rejects(synchronize(s.args), e => {
+      if (failAt === 1) assert.equal(e, primary);
+      else { assert.equal(e.cause, primary); assert.deepEqual(e.errors, [primary, secondary]);
+        assert.match(e.message, /primary HTTP 400; additional integrity-check failure: pages.project.read: HTTP 403/); }
+      return true;
+    });
+    assert.equal(s.writes(), 0);
+  }
+});
+test("both finally checks preserve smoke failure and separately retain integrity errors", async () => {
+  const s = scenario([deployment()], {smokeFail: true}); const original = s.args.cf;
+  let reads = 0;
+  s.args.cf = async suffix => {
+    if (!suffix && ++reads > 1) throw new CloudflareReadError("pages.project.read: HTTP 400");
+    return original(suffix);
+  };
+  await assert.rejects(synchronize(s.args), e => {
+    assert(e instanceof AggregateError); assert(e.errors[0] instanceof AggregateError);
+    assert.match(e.message, /^Release wait expired: Standby smoke not healthy/);
+    assert.equal(e.errors[0].cause.message, "Release wait expired: Standby smoke not healthy");
+    assert.match(e.message, /additional integrity-check failure/); return true;
+  });
+  assert.equal(reads, 3); assert.equal(s.writes(), 0);
+});
