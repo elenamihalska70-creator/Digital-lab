@@ -1467,7 +1467,7 @@ const trackAuditCta = (eventName, location) => {
 
 const trackAuditFunnelClick = (location) => trackEvent(auditEvents.funnelClick, {
   cta_location: location,
-  destination_type: "systeme_io_funnel",
+  destination_type: "audit_app",
 });
 
 const auditFunnelLinkProps = (location) => ({
@@ -3834,13 +3834,13 @@ function PrivacyPolicyPage({ onNavigate }) {
                   informations utiles au traitement de votre demande.
                 </p>
                 <p>
-                  Pour demander un Audit Gratuit, vous pouvez utiliser le formulaire hébergé sur Systeme.io. Il recueille
+                  Pour demander un Audit Gratuit, vous pouvez utiliser l’application Digital Lab Audit sur audit.digitallab.studio. Elle recueille
                   votre adresse e-mail et l’adresse du site à auditer. Des données techniques liées à l’accès au
                   formulaire ou à son utilisation peuvent également être traitées. Une demande d’audit ne vaut pas
-                  consentement à recevoir des e-mails de prospection ou une newsletter. Les liens vers ce formulaire externe
+                  consentement à recevoir des e-mails de prospection ou une newsletter. Les liens vers cette application
                   comportent des paramètres de campagne (UTM) indiquant la provenance Digital Lab et l’emplacement du lien.
                   Le bandeau de choix sur les cookies de Digital Lab concerne ce site ; il ne gère pas les choix
-                  applicables au formulaire externe.
+                  applicables à l’application d’audit.
                 </p>
                 <p>
                   L’ancien espace client a été retiré du site public. Les données déjà enregistrées restent conservées :
@@ -3937,10 +3937,9 @@ function PrivacyPolicyPage({ onNavigate }) {
                     OVHcloud (France) : fournisseur de la boîte de messagerie professionnelle {businessContact.email}.
                   </li>
                   <li>
-                    Systeme.io (ITACWT Limited, Irlande) : service technique utilisé pour héberger le formulaire Audit
-                    Gratuit, enregistrer les demandes et gérer les contacts associés, envoyer un e-mail de confirmation
-                    à la personne qui fait la demande et notifier Digital Lab par e-mail. Digital Lab reste responsable
-                    du traitement des demandes d’audit de ses prospects.
+                    Systeme.io (ITACWT Limited, Irlande) : les demandes et contacts issus de l’ancien formulaire Audit
+                    Gratuit peuvent rester conservés dans ce service. Le lancement d’un audit depuis les liens actuels
+                    utilise désormais l’application Digital Lab Audit.
                     {" "}<a href="https://systeme.io/fr/privacy-policy" target="_blank" rel="noopener noreferrer">Politique de confidentialité de Systeme.io</a>.
                   </li>
                 </ul>

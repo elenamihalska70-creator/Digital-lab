@@ -1,6 +1,6 @@
 import { publicActionHref } from "./standby.js";
 
-const funnelUrl = "https://a59f-contact.systeme.io/audit-gratuit";
+const funnelUrl = "https://audit.digitallab.studio/";
 
 const locations = new Set([
   "global_nav",
