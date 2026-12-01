@@ -87,7 +87,7 @@ try {
     await popupClick(link("global_nav"));
     assert.deepEqual(await auditEvents(), [["event", eventName, {
       cta_location: "global_nav",
-      destination_type: "systeme_io_funnel",
+      destination_type: "audit_app",
     }]]);
 
     await go("/audit-site-web");
@@ -130,7 +130,7 @@ try {
   await context.close();
 
   const funnel = new URL(auditFunnelHref("homepage_hero"));
-  assert.equal(funnel.origin + funnel.pathname, "https://a59f-contact.systeme.io/audit-gratuit");
+  assert.equal(funnel.origin + funnel.pathname, "https://audit.digitallab.studio/");
   assert.deepEqual(Object.fromEntries(funnel.searchParams), {
     utm_source: "digitallab",
     utm_medium: "website",
@@ -138,6 +138,15 @@ try {
     utm_content: "homepage_hero",
   });
   assert.throws(() => auditFunnelHref("person@example.test"), /Unknown audit CTA location/);
+  for (const location of ["global_nav", "audit_page_nav", "homepage_hero", "en_homepage_hero",
+    "homepage_spotlight", "homepage_portfolio", "homepage_mobile_sticky", "audit_landing_primary",
+    "footer_reminder", "creation_hero", "creation_footer", "besancon_hero", "besancon_footer"]) {
+    const destination = new URL(auditFunnelHref(location));
+    assert.equal(destination.origin + destination.pathname, "https://audit.digitallab.studio/");
+    assert.deepEqual(Object.fromEntries(destination.searchParams), {
+      utm_source: "digitallab", utm_medium: "website", utm_campaign: "audit_gratuit", utm_content: location,
+    });
+  }
   console.log("Audit funnel UI: desktop, mobile, service links, consent, credentials, direct launch and UTM checks passed.");
 } finally {
   await browser?.close();

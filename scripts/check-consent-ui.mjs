@@ -476,7 +476,8 @@ try {
       "L’ancien espace client a été retiré du site public", "Les données déjà enregistrées restent conservées",
       "données d’authentification", "profil et rôle associé", "messages, documents, devis",
       "Pour demander l’accès à ces données, contactez Digital Lab par e-mail",
-      "paramètres de campagne (UTM)", "il ne gère pas les choix", "applicables au formulaire externe",
+      "paramètres de campagne (UTM)", "il ne gère pas les choix", "applicables à l’application d’audit",
+      "application Digital Lab Audit sur audit.digitallab.studio", "contacts issus de l’ancien formulaire Audit",
       "Les services techniques"]) {
       assert.ok(text.includes(needle), needle);
     }
@@ -498,15 +499,16 @@ try {
     assert.ok(!text.includes("Resend"), "Resend has no verified current processing role");
     const auditDisclosure = s.page.locator("main article").filter({ has: s.page.getByRole("heading", { name: "2. Données collectées sur le site" }) });
     const auditText = (await auditDisclosure.textContent()).replace(/\s+/g, " ");
-    for (const phrase of ["formulaire hébergé sur Systeme.io", "votre adresse e-mail et l’adresse du site à auditer", "peuvent également être traitées"]) {
+    for (const phrase of ["application Digital Lab Audit sur audit.digitallab.studio", "votre adresse e-mail et l’adresse du site à auditer", "peuvent également être traitées"]) {
       assert.ok(auditText.includes(phrase), phrase);
     }
     assert.match(auditText, /ne vaut pas consentement à recevoir des e-mails de prospection ou une newsletter/);
     const providerPolicy = s.page.getByRole("link", { name: "Politique de confidentialité de Systeme.io", exact: true });
     assert.equal(await providerPolicy.getAttribute("href"), "https://systeme.io/fr/privacy-policy");
     const providerText = (await providerPolicy.locator("..").textContent()).replace(/\s+/g, " ");
-    assert.match(providerText, /e-mail de confirmation.*notifier Digital Lab par e-mail/);
-    assert.match(providerText, /Digital Lab reste responsable du traitement des demandes d’audit de ses prospects/);
+    assert.match(providerText, /contacts issus de l’ancien formulaire Audit Gratuit peuvent rester conservés/);
+    assert.match(providerText, /lancement d’un audit depuis les liens actuels utilise désormais l’application Digital Lab Audit/);
+    assert.ok(!auditText.includes("formulaire hébergé sur Systeme.io"));
     assert.ok(!/\[[^\]]*(confirmer|à compléter)[^\]]*\]/i.test(text), "no unresolved placeholder on the public page");
     await s.page.locator("#cookies").screenshot({ path: shotPath("FR-privacy-cookies-section") });
 
