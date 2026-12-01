@@ -24,11 +24,12 @@ const safeMessages = new Set([
   "Permission denied", "Unauthorized", "Forbidden", "Invalid API token",
 ]);
 export class CloudflareReadError extends Error {}
+export const deploymentList = "/deployments?env=preview&per_page=25";
+export const maxDeploymentPages = 10;
 export function cloudflareApi(account, token, fetcher = fetch) {
   assert.match(account ?? "", /^[a-f0-9]{32}$/i);
   assert.ok(token);
-  return async (suffix) => {
-    assert.ok(["", "/deployments?env=preview&per_page=100"].includes(suffix));
+  const read = async (suffix) => {
     const operation = suffix ? "pages.deployments.list" : "pages.project.read";
     let r;
     try {
@@ -57,9 +58,40 @@ export function cloudflareApi(account, token, fetcher = fetch) {
         (details.length ? "; " + details.join("; ") : "; Cloudflare error details unavailable"));
     }
     assert.ok(b.result && typeof b.result === "object", "Malformed Cloudflare result: " + operation);
-    if (Array.isArray(b.result) && b.result_info?.total_count > 100)
-      throw Error("Deployment history exceeds bounded lookup; reconcile manually");
-    return b.result;
+    return b;
+  };
+  return async (suffix) => {
+    assert.ok(["", deploymentList].includes(suffix));
+    if (!suffix) return (await read("")).result;
+    const rows = [], seen = new Set();
+    const invalid = () => { throw new CloudflareReadError(
+      "pages.deployments.list: Unexpected pagination/history; reconcile manually"); };
+    // Exhaust history even after a match: older pending records affect safety.
+    // Cloudflare's Pages SDK uses V4PagePaginationArray: continue after every
+    // nonempty page, stop only on an empty page (including after a short page).
+    // https://github.com/cloudflare/cloudflare-typescript/blob/main/src/core/pagination.ts
+    // total_count is unfiltered; total_pages/count have no proven filtered scope.
+    for (let page = 1; page <= maxDeploymentPages; page++) {
+      const b = await read(deploymentList + "&page=" + page);
+      if (!Array.isArray(b.result) || b.result.length > 25) invalid();
+      const info = b.result_info;
+      if (info !== undefined) {
+        if (!info || typeof info !== "object" || Array.isArray(info)) invalid();
+        for (const key of ["page", "per_page", "count", "total_count", "total_pages"])
+          if (info[key] !== undefined && (!Number.isSafeInteger(info[key]) || info[key] < 0)) invalid();
+        if ((info.page !== undefined && info.page !== page) ||
+            (info.per_page !== undefined && info.per_page !== 25)) invalid();
+      }
+      for (const d of b.result) {
+        if (!d || typeof d.id !== "string" || !d.id || seen.has(d.id) ||
+            !Number.isFinite(Date.parse(d.created_on)) ||
+            typeof d.deployment_trigger?.metadata?.branch !== "string") invalid();
+        seen.add(d.id); rows.push(d);
+      }
+      if (b.result.length === 0) return rows;
+    }
+    throw new CloudflareReadError(
+      "pages.deployments.list: Deployment history exceeds bounded lookup (10 pages of 25); reconcile manually; do not blindly retry uploads");
   };
 }
 export async function integrityCheck(primary, check) {
@@ -218,7 +250,7 @@ export async function synchronize({
   const before = projectIdentity(await cf(""));
   let primaryError;
   try {
-    const list = await cf("/deployments?env=preview&per_page=100");
+    const list = await cf(deploymentList);
     assert.ok(Array.isArray(list));
     const deployments = list
       .filter((d) => d.deployment_trigger?.metadata?.branch === branch)
@@ -226,10 +258,11 @@ export async function synchronize({
     const latest = deployments[0];
     let selected,
       uploaded = false;
-    if (latest) await previous(latest.deployment_trigger.metadata.commit_hash);
+    for (const d of deployments) await previous(d.deployment_trigger.metadata.commit_hash);
+    if (deployments.length > 1 && Date.parse(deployments[0].created_on) === Date.parse(deployments[1].created_on))
+      throw new Error("Ambiguous latest standby deployment; reconcile manually");
     if (
-      latest &&
-      !["success", "failure", "canceled"].includes(latest.latest_stage?.status)
+      deployments.some(d => !["success", "failure", "canceled"].includes(d.latest_stage?.status))
     )
       throw new Error(
         "Pending/uncertain standby upload; reconcile before retry",
@@ -257,14 +290,17 @@ export async function synchronize({
         uploadError = e;
       }
       for (let i = 0; i < 18; i++) {
-        const rows = await cf("/deployments?env=preview&per_page=100");
-        selected = rows.find(
+        const rows = await cf(deploymentList);
+        const matches = rows.filter(
           (d) =>
             d.deployment_trigger?.metadata?.branch === branch &&
             d.deployment_trigger.metadata.commit_hash === id.sha &&
             d.deployment_trigger.metadata.commit_message ===
               "standby:" + id.run + "-" + id.attempt + ":" + expectedChecksum,
         );
+        if (matches.length > 1)
+          throw new Error("Ambiguous upload outcome; reconcile manually; do not blindly retry");
+        selected = matches[0];
         if (selected?.latest_stage?.status === "success") break;
         if (
           selected &&
