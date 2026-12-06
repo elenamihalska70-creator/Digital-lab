@@ -13218,3 +13218,41 @@ video[data-hover-preview] {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
+/* LOT 06: approved raster scene; original commercial HTML remains untouched. */
+.sm-hero {
+  background-color:#0b0418;
+  background-image:linear-gradient(90deg,rgba(8,2,20,.5),rgba(8,2,20,.2) 28%,transparent 42%),url('/projects/social/hero-integration-06/scene-1672.webp');
+  background-size:100% 100%,100% auto;
+  background-position:0 0,center bottom 34px;
+  background-repeat:no-repeat;
+}
+.sm-hero > .case-bg { display:none; }
+.sm-hero .sm-hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); }
+.sm-hero .sm-stage { opacity:0; pointer-events:none; }
+.sm-hero .sm-hero-copy h1 em { background-image:linear-gradient(95deg,#efc4ff,#ff9acb); }
+.sm-hero .sm-reassure li::before { color:#86edca; }
+.sm-hero .sm-hero-actions .btn-primary { background:linear-gradient(110deg,#6e2ad4,#8e35d4); }
+@media(min-width:1101px) {
+  .sm-hero .sm-reassure { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+}
+@media(max-width:1100px) {
+  .sm-hero { background-image:none; }
+  .sm-hero .sm-hero-grid { grid-template-columns:minmax(0,1fr); }
+  .sm-hero .sm-hero-visual { position:relative; }
+  .sm-hero .sm-stage { height:calc(100vw * 941 / 1072); }
+  .sm-hero .sm-hero-visual::before {
+    content:'';
+    position:absolute;
+    top:0;
+    left:calc((100% - 100vw) / 2);
+    width:100vw;
+    height:calc(100vw * 941 / 1072);
+    pointer-events:none;
+    background:url('/projects/social/hero-integration-06/scene-1672.webp') right top / auto 100% no-repeat;
+  }
+}
+@media(max-width:600px) {
+  .sm-hero .sm-hero-visual::before {
+    background-image:image-set(url('/projects/social/hero-integration-06/scene-1004.webp') 1x,url('/projects/social/hero-integration-06/scene-1672.webp') 2x);
+  }
+}
