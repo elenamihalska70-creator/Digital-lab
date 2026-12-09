@@ -25,40 +25,52 @@
   background-clip: text;
 }
 
-/* Softer violet haze behind the copy (about -45 %) so the title reads sharper. Only the smoke layers on the
-   text side are dimmed; the crystals keep their own glow. filter: opacity() is used because the smoke
-   animations drive the opacity property. */
+/* DL-HERO-04 — no violet glow behind the copy, and no layer shaped around it either (validated in Design Lab,
+   prototypes/hero-final-03, then reworked after visual review). The hero is treated as one scene lit by the
+   object: the localized violet sources on the text side are calmed at the source, the whole hero gets a very wide
+   left-to-right calming gradient with no identifiable shape, and the only light added is an ambient glow attached
+   to the Glass Cubes that spreads faintly towards the centre and the left. */
+
+/* One base for the whole hero: the dark vertical gradient, without the localized violet pools at 16 % and 50 %
+   that sat behind the copy (the light now comes from the glow around the crystals). */
+.hero.hero--glass {
+  background: linear-gradient(180deg, #05000d 0%, #0b0418 52%, #05000d 100%);
+}
+
+/* Smoke on the text side and in the centre: much quieter, still moving, so the left keeps some atmosphere
+   without a violet patch under the text. The smoke on the crystal side is untouched. */
 .hero.hero--glass .smoke-left,
 .hero.hero--glass .smoke-ribbon-one {
-  filter: opacity(0.4);
+  filter: opacity(0.16);
 }
 
-/* On phones and tablets the copy sits on its own above the crystals: a lighter reduction keeps the same result. */
-@media (max-width: 960px) {
-  .hero.hero--glass .smoke-left,
-  .hero.hero--glass .smoke-ribbon-one {
-    filter: opacity(0.55);
-  }
+.hero.hero--glass .smoke-center {
+  filter: opacity(0.5);
 }
 
-/* DL-HERO-04 — no violet glow behind the copy (validated in Design Lab prototypes/hero-final-03).
-   A soft neutral veil sits over the text side of the hero: above the smoke and background glows (z 1), below the
-   crystals (z 3) and the copy (z 5). It is anchored to the layout, so it follows the text column at every width.
-   It is not a panel: a slightly violet-grey tone close to the hero palette, never fully opaque, with a wide eased
-   fade (an ellipse around the copy on desktop, a long vertical fade on tablet and mobile), so the hero still reads
-   as one continuous background while the copy stays on a clean, neutral ground. */
-.hero-glass-layout::before {
+/* Very wide calming over the full width of the hero (it replaces the edge vignette of .hero::after): darkest at
+   the far left, gone well before the crystals, eased so that no edge can be seen. */
+.hero.hero--glass::after {
+  background: linear-gradient(90deg,
+    rgba(5, 0, 13, 0.28) 0%, rgba(5, 0, 13, 0.25) 14%, rgba(5, 0, 13, 0.18) 30%, rgba(5, 0, 13, 0.1) 44%,
+    rgba(5, 0, 13, 0.04) 56%, transparent 66%, transparent 86%, rgba(5, 0, 13, 0.12) 100%);
+}
+
+/* Ambient light of the object: attached to the crystal box, so it follows the crystals at every width. Below the
+   video (z 3), which is screen-blended over it. A core around the crystals plus a much wider, fainter wash whose
+   centre is shifted to the left, both fading to zero inside the layer. */
+.hero-glass-visual::before {
   content: "";
   position: absolute;
   z-index: 2;
-  inset: -100vh -64px 0;
+  inset: -75% -150%;
   pointer-events: none;
-  background: #17131e;
-  -webkit-mask-image: var(--hero-glass-neutral-mask);
-  -webkit-mask-composite: var(--hero-glass-mask-mode-webkit, source-over);
-  mask-image: var(--hero-glass-neutral-mask);
-  /* desktop: the cloud layers add up; tablet and mobile: the oval is intersected with the vertical fade */
-  mask-composite: var(--hero-glass-mask-mode, add);
+  background:
+    radial-gradient(ellipse 13% 19% at 50% 50%,
+      rgba(104, 82, 236, 0.2) 0%, rgba(96, 72, 224, 0.14) 35%, rgba(84, 60, 204, 0.06) 70%, transparent 100%),
+    radial-gradient(ellipse 34% 40% at 43% 50%,
+      rgba(82, 60, 200, 0.1) 0%, rgba(74, 52, 186, 0.075) 25%, rgba(64, 44, 168, 0.045) 50%,
+      rgba(52, 34, 140, 0.018) 75%, transparent 100%);
 }
 
 /* Badge and primary CTA: neutral depth instead of a violet halo (the CTA keeps its gradient and hover state). */
@@ -72,33 +84,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Desktop: the veil is an ellipse centred on the copy. The layer is centred on the layout, so the copy column is
-   centred at 50 % - (crystal + gap) / 2; vertically, the layout is as tall as the crystal box and the copy sits
-   half its bottom margin above the middle. The fade runs from the copy, through the gap, to about 40 % into the
-   crystal box, and down to the bottom of the layout, with eased stops so no edge is visible. */
 @media (min-width: 961px) {
-  .hero.hero--glass {
-    --hero-glass-copy-cx: calc(50% - (var(--hero-glass-crystal) + var(--hero-glass-gap)) / 2);
-    --hero-glass-copy-cy: calc(100% - var(--hero-glass-crystal) * 0.4765 - clamp(0px, 5vw, 72px) / 2);
-    --hero-glass-veil-rx: calc(var(--hero-glass-copy) * 0.5 + var(--hero-glass-gap) + var(--hero-glass-crystal) * 0.42);
-    /* the layer ends at the bottom of the layout: the ellipse reaches zero just there, so no horizontal edge */
-    --hero-glass-veil-ry: calc((var(--hero-glass-crystal) * 0.4765 + clamp(0px, 5vw, 72px) / 2) * 1.02);
-    /* A soft cloud rather than one ellipse: a main ellipse over the whole copy (no opaque plateau, so no rounded
-       rectangle) plus two smaller, offset ones over the title and over the paragraph and CTAs. They add up behind the
-       text and their outer edges stay irregular and diffuse. */
-    --hero-glass-neutral-mask:
-      radial-gradient(ellipse var(--hero-glass-veil-rx) var(--hero-glass-veil-ry)
-        at var(--hero-glass-copy-cx) var(--hero-glass-copy-cy),
-        rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.74) 22%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0.42) 56%,
-        rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.11) 83%, rgba(0, 0, 0, 0.03) 93%, transparent 100%),
-      radial-gradient(ellipse calc(var(--hero-glass-copy) * 0.62) calc(var(--hero-glass-veil-ry) * 0.5)
-        at calc(var(--hero-glass-copy-cx) - var(--hero-glass-copy) * 0.06) calc(var(--hero-glass-copy-cy) - var(--hero-glass-veil-ry) * 0.2),
-        rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.5) 35%, rgba(0, 0, 0, 0.26) 65%, rgba(0, 0, 0, 0.08) 85%, transparent 100%),
-      radial-gradient(ellipse calc(var(--hero-glass-copy) * 0.66) calc(var(--hero-glass-veil-ry) * 0.46)
-        at calc(var(--hero-glass-copy-cx) + var(--hero-glass-copy) * 0.05) calc(var(--hero-glass-copy-cy) + var(--hero-glass-veil-ry) * 0.24),
-        rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.5) 35%, rgba(0, 0, 0, 0.26) 65%, rgba(0, 0, 0, 0.08) 85%, transparent 100%);
-  }
-
   /* The 16:9 frame overflows behind the copy: keep it transparent there, with a long eased edge so the dark frame
      never reads as a block. The crystals start at 38 % of the frame over the whole loop. */
   .hero.hero--glass .hero-glass-media {
@@ -106,35 +92,37 @@
   }
 }
 
-/* Tablet and mobile: the crystals are the last row of the layout, so their top sits one crystal height above
-   the bottom of the layer. */
+/* Tablet and mobile: the copy sits above the crystals and every smoke layer passes behind it, so all of them are
+   quieter; the calming runs from the top down and the object's light rises faintly towards the text. */
 @media (max-width: 960px) {
-  .hero.hero--glass {
-    --hero-glass-visual-h: calc(min(74vw, 560px) * 0.953);
-    /* Long eased fade from the lower part of the copy to the top margin of the clip (the crystals start at 4 % of
-       the frame). */
-    --hero-glass-fade-top: calc(100% - var(--hero-glass-visual-h) - clamp(20px, 5vw, 36px) - 120px);
-    --hero-glass-fade-h: calc(clamp(20px, 5vw, 36px) + 120px + var(--hero-glass-visual-h) * 0.1);
-    /* An oval centred on the copy (round sides and top, no full-width band), intersected with the long vertical
-       fade that ends at the top of the crystals. */
-    --hero-glass-neutral-mask:
-      radial-gradient(ellipse 95vw 420px at 50% calc(100% - var(--hero-glass-visual-h) - clamp(20px, 5vw, 36px) - 200px),
-        rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.92) 30%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.6) 66%,
-        rgba(0, 0, 0, 0.37) 80%, rgba(0, 0, 0, 0.16) 91%, transparent 100%),
-      linear-gradient(180deg, #000 0%, #000 var(--hero-glass-fade-top),
-      rgba(0, 0, 0, 0.9) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.2),
-      rgba(0, 0, 0, 0.72) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.4),
-      rgba(0, 0, 0, 0.45) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.6),
-      rgba(0, 0, 0, 0.19) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.8),
-      transparent calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h)));
-    --hero-glass-mask-mode: intersect;
-    --hero-glass-mask-mode-webkit: source-in;
+  .hero.hero--glass .smoke-left,
+  .hero.hero--glass .smoke-ribbon-one {
+    filter: opacity(0.14);
   }
-}
 
-@media (max-width: 600px) {
-  .hero.hero--glass {
-    --hero-glass-visual-h: calc(min(92vw, 400px) * 0.953);
+  .hero.hero--glass .smoke-center {
+    filter: opacity(0.32);
+  }
+
+  .hero.hero--glass .smoke-right {
+    filter: opacity(0.5);
+  }
+
+  .hero.hero--glass::after {
+    background: linear-gradient(180deg,
+      rgba(5, 0, 13, 0.22) 0%, rgba(5, 0, 13, 0.2) 30%, rgba(5, 0, 13, 0.13) 48%, rgba(5, 0, 13, 0.05) 60%,
+      transparent 70%);
+  }
+
+  .hero-glass-visual::before {
+    inset: -110% -90%;
+    background:
+      radial-gradient(ellipse 19% 17% at 50% 52%,
+        rgba(118, 94, 244, 0.36) 0%, rgba(104, 80, 232, 0.27) 30%, rgba(88, 64, 210, 0.13) 60%,
+        rgba(72, 50, 180, 0.04) 85%, transparent 100%),
+      radial-gradient(ellipse 46% 30% at 50% 48%,
+        rgba(82, 60, 200, 0.09) 0%, rgba(74, 52, 186, 0.06) 25%, rgba(64, 44, 168, 0.03) 50%,
+        rgba(52, 34, 140, 0.01) 75%, transparent 100%);
   }
 }
 
