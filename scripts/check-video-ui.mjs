@@ -19,6 +19,12 @@ const waitForPlayback = (video) => video.evaluate(element => Promise.race([
   new Promise((_, reject) => setTimeout(() => reject(new Error("No decoded frame")), 10000)),
 ]));
 
+// The homepage Glass Cubes hero is the single documented exception to "no idle downloads" (docs/DL-VIDEO-OPTIMIZATION.md):
+// it may be requested by "/" and "/en/" only, never by another page. Its requests are tracked separately so the
+// portfolio assertions below keep checking that every other clip waits for an interaction.
+const HERO_VIDEO = "/media/hero/glass-cubes-loop.mp4";
+const HOME_PATHS = ["/", "/en/"];
+
 const previewContexts = [
   ["microassist", '.project-card video[src="/videos/microassist.mp4"]'],
   ["transformation", "#ai-website-transformation-video video"],
@@ -43,12 +49,19 @@ async function assertPoster(video, showing) {
   }), showing);
 }
 
-async function checkHomePreviews(page, origin, mobile, requested, screenshots) {
-  for (const path of ["/", "/en/"]) {
+async function checkHomePreviews(page, origin, mobile, requested, heroRequested, screenshots) {
+  for (const path of HOME_PATHS) {
     await page.goto("about:blank");
     await page.mouse.move(0, 0);
     requested.length = 0;
+    const heroBefore = heroRequested.length;
     await page.goto(origin + path, { waitUntil: "load" });
+    // the hero clip is allowed here, after load, with autoplay + muted + loop + playsInline
+    const hero = page.locator("section.hero video.hero-glass-video");
+    await hero.waitFor({ state: "attached", timeout: 10000 });
+    assert.deepEqual(await hero.evaluate(element => [element.autoplay, element.muted, element.loop, element.playsInline]), [true, true, true, true]);
+    for (const expires = Date.now() + 10000; heroRequested.length === heroBefore && Date.now() < expires;) await page.waitForTimeout(100);
+    assert.ok(heroRequested.slice(heroBefore).every(source => source === path) && heroRequested.length > heroBefore, `hero clip not requested by ${path}`);
     let previous;
     for (const [name, selector] of previewContexts) {
       if (!mobile) await page.mouse.move(0, 0);
@@ -110,11 +123,13 @@ try {
           hasTouch: mobile,
         });
         const requested = [];
+        const heroRequested = [];
         await context.route("**/*", route => {
           const request = route.request();
           const url = new URL(request.url());
           if (url.origin !== origin || !["GET", "HEAD"].includes(request.method())) return route.abort();
-          if (url.pathname.endsWith(".mp4")) requested.push(url.pathname);
+          if (url.pathname === HERO_VIDEO) heroRequested.push(new URL(request.frame().url()).pathname);
+          else if (url.pathname.endsWith(".mp4")) requested.push(url.pathname);
           return route.continue();
         });
         const page = await context.newPage();
@@ -151,9 +166,10 @@ try {
         }
         const screenshots = outDir === "cloudflare-TEST.local" ? process.env.VIDEO_SCREENSHOTS : undefined;
         if (screenshots) await mkdir(screenshots, { recursive: true });
-        await checkHomePreviews(page, origin, mobile, requested, screenshots);
+        assert.deepEqual(heroRequested.filter(source => !HOME_PATHS.includes(source)), [], "hero clip requested outside the homepage");
+        await checkHomePreviews(page, origin, mobile, requested, heroRequested, screenshots);
         await context.close();
-        console.log(`${outDir} ${mobile ? "mobile" : "desktop"}: all 7 posters and clips decoded; no idle downloads; FR/EN portfolio, transformation and Audit interaction passed`);
+        console.log(`${outDir} ${mobile ? "mobile" : "desktop"}: all 7 posters and clips decoded; no idle downloads except the homepage hero; FR/EN portfolio, transformation and Audit interaction passed`);
       }
     } finally {
       await server.close();

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 import { AILabCarousel } from "./components/AILabCarousel";
+import { HeroGlassVisual } from "./components/HeroGlassVisual";
 import { RequestConversation } from "./components/RequestConversation";
 import { RequestDocuments } from "./components/RequestDocuments";
 import { RequestQuotes } from "./components/RequestQuotes";
@@ -4728,13 +4729,14 @@ function EnglishHomePage({ onNavigate }) {
 
   return (
     <main>
-      <section className="hero">
+      <section className="hero hero--glass">
         <div className="hero-smoke" aria-hidden="true">
           <div className="smoke-left"></div>
           <div className="smoke-right"></div>
           <div className="smoke-center"></div>
         </div>
 
+        <div className="hero-glass-layout">
         <div className="hero-content">
           <a
             href="/en/"
@@ -4776,6 +4778,9 @@ function EnglishHomePage({ onNavigate }) {
               Explore our services
             </a>
           </div>
+        </div>
+
+        <HeroGlassVisual isEnglish />
         </div>
       </section>
 
@@ -8798,7 +8803,7 @@ function App() {
       />
 
       <main>
-        <section className="hero">
+        <section className="hero hero--glass">
           <div className="hero-smoke" aria-hidden="true">
             <div className="smoke-left"></div>
             <div className="smoke-right"></div>
@@ -8809,6 +8814,7 @@ function App() {
             </div>
           </div>
 
+          <div className="hero-glass-layout">
           <div className="hero-content">
           
             <a href="#" className="logo">
@@ -8846,6 +8852,9 @@ function App() {
               </a>
             </div>
 
+          </div>
+
+          <HeroGlassVisual />
           </div>
         </section>
 

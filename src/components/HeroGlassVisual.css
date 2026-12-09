@@ -1,0 +1,218 @@
+/* DL-HERO-WEBSITE-01 — Glass Cubes hero.
+   Layout is expressed from the clip geometry, not from viewport offsets: across the whole loop the crystals stay
+   within x 38–97 % and y 4–95 % of the 16:9 frame. .hero-glass-visual is the crystal box (it reserves its space,
+   so nothing shifts while the poster or the video loads); the full frame overflows to the left behind the text,
+   where it is empty and fully faded by the mask. All rules are scoped to .hero.hero--glass. */
+
+.hero.hero--glass {
+  --hero-glass-copy: min(600px, 42vw);
+  /* About +30-35 % over the first integration (518 -> 680 px at 1440, 369 -> 481 px at 1024). */
+  --hero-glass-crystal: min(680px, 47vw);
+  --hero-glass-gap: clamp(24px, 2.8vw, 40px);
+}
+
+/* Title harmonised with the "Gestion des réseaux sociaux" hero (.sm-hero-copy h1): same weight, line height,
+   tracking and violet -> pink accent. Sizes stay with the homepage rules, adapted to the FR/EN lines. */
+.hero.hero--glass h1 {
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.hero.hero--glass h1 .hero-title-accent {
+  background: linear-gradient(95deg, #efc4ff, #ff9acb);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero-glass-layout {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, var(--hero-glass-copy)) minmax(0, var(--hero-glass-crystal));
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--hero-glass-gap);
+}
+
+.hero-glass-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.953;
+}
+
+.hero-glass-media {
+  --hero-glass-mask-x: linear-gradient(90deg, transparent 0%, #000 34%, #000 88%, rgba(0, 0, 0, 0.8) 93.5%, rgba(0, 0, 0, 0.3) 97.5%, transparent 100%);
+  --hero-glass-mask-y: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 3%, rgba(0, 0, 0, 0.8) 7%, #000 12%, #000 85%, rgba(0, 0, 0, 0.8) 92%, rgba(0, 0, 0, 0.3) 96.5%, transparent 100%);
+  --hero-glass-mask-r: radial-gradient(ellipse 70% 76% at 67% 50%, #000 60%, transparent 100%);
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: -64.4%;
+  width: 169.5%;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+  filter: brightness(1.13) saturate(1.1);
+  mix-blend-mode: screen;
+  -webkit-mask-image: var(--hero-glass-mask-x), var(--hero-glass-mask-y), var(--hero-glass-mask-r);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--hero-glass-mask-x), var(--hero-glass-mask-y), var(--hero-glass-mask-r);
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.hero-glass-poster,
+.hero-glass-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-glass-video {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.hero-glass-media.is-playing .hero-glass-video {
+  opacity: 1;
+}
+
+.hero-glass-pause {
+  position: absolute;
+  z-index: 6;
+  right: 2%;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(199, 168, 255, 0.28);
+  border-radius: 999px;
+  color: #ebe6ff;
+  font-size: 11px;
+  line-height: 1;
+  background: rgba(11, 4, 24, 0.55);
+  backdrop-filter: blur(8px);
+  opacity: 0.62;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-glass-pause:hover,
+.hero-glass-pause:focus-visible {
+  opacity: 1;
+  border-color: rgba(199, 168, 255, 0.7);
+}
+
+.hero-glass-pause:focus-visible {
+  outline: 2px solid #c7a8ff;
+  outline-offset: 3px;
+}
+
+/* Desktop: text and crystals read as one centred group. */
+@media (min-width: 961px) {
+  /* Denser first screen, like the social media hero: the group starts just below the header
+     instead of being centred in a full viewport. */
+  .hero.hero--glass {
+    min-height: 0;
+    align-items: flex-start;
+    padding-top: 24px;
+    padding-bottom: clamp(40px, 4vw, 64px);
+  }
+
+  .hero.hero--glass .hero-content {
+    margin-bottom: clamp(0px, 5vw, 72px);
+    max-width: none;
+    align-items: flex-start;
+    text-align: left;
+    container: hero-glass-copy / inline-size;
+  }
+
+  .hero.hero--glass .badge {
+    margin-bottom: 30px;
+  }
+
+  .hero.hero--glass h1 {
+    margin: 0 0 24px;
+    /* Longest line ("Transformons vos idées" / "into digital solutions.") fills the text column. */
+    font-size: clamp(34px, 8.3cqi, 58px);
+  }
+
+  .hero.hero--glass p {
+    max-width: 34em;
+    margin: 0 0 36px;
+    font-size: clamp(16px, 1.3vw, 19px);
+  }
+
+  .hero.hero--glass .hero-buttons {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1180px) {
+  .hero.hero--glass {
+    padding-top: 72px;
+  }
+}
+
+/* When the two CTAs no longer fit side by side in the text column (FR below ~580 px, EN below ~500 px),
+   stack them at one shared width instead of letting the second one wrap on its own. */
+@container hero-glass-copy (max-width: 579px) {
+  .hero.hero--glass .hero-content:lang(fr) .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
+    gap: 12px;
+  }
+}
+
+@container hero-glass-copy (max-width: 499px) {
+  .hero.hero--glass .hero-content:lang(en) .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
+    gap: 12px;
+  }
+}
+
+/* Tablet and mobile: the existing centred text stays as it is, the crystals follow below it. */
+@media (max-width: 960px) {
+  .hero-glass-layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: clamp(20px, 5vw, 36px);
+  }
+
+  .hero-glass-visual {
+    width: min(74vw, 560px);
+  }
+
+  .hero-glass-pause {
+    width: 44px;
+    height: 44px;
+    right: 0;
+  }
+}
+
+/* Phones: the crystals use almost the full width; the pause button stays inside the viewport. */
+@media (max-width: 600px) {
+  .hero-glass-visual {
+    width: min(92vw, 400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glass-video {
+    display: none;
+  }
+}
