@@ -25,6 +25,22 @@
   background-clip: text;
 }
 
+/* Softer violet haze behind the copy (about -45 %) so the title reads sharper. Only the smoke layers on the
+   text side are dimmed; the crystals keep their own glow. filter: opacity() is used because the smoke
+   animations drive the opacity property. */
+.hero.hero--glass .smoke-left,
+.hero.hero--glass .smoke-ribbon-one {
+  filter: opacity(0.4);
+}
+
+/* On phones and tablets the copy sits on its own above the crystals: a lighter reduction keeps the same result. */
+@media (max-width: 960px) {
+  .hero.hero--glass .smoke-left,
+  .hero.hero--glass .smoke-ribbon-one {
+    filter: opacity(0.55);
+  }
+}
+
 .hero-glass-layout {
   position: relative;
   width: 100%;
@@ -123,7 +139,8 @@
   .hero.hero--glass {
     min-height: 0;
     align-items: flex-start;
-    padding-top: 24px;
+    /* The hero repeats no logo (the header carries it), so the whole group sits 24 px higher. */
+    padding-top: 0;
     padding-bottom: clamp(40px, 4vw, 64px);
   }
 
@@ -159,7 +176,7 @@
 
 @media (min-width: 961px) and (max-width: 1180px) {
   .hero.hero--glass {
-    padding-top: 72px;
+    padding-top: 44px;
   }
 }
 
@@ -187,6 +204,10 @@
 
 /* Tablet and mobile: the existing centred text stays as it is, the crystals follow below it. */
 @media (max-width: 960px) {
+  .hero.hero--glass .hero-content {
+    margin-top: -20px;
+  }
+
   .hero-glass-layout {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;

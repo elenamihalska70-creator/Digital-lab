@@ -4738,18 +4738,6 @@ function EnglishHomePage({ onNavigate }) {
 
         <div className="hero-glass-layout">
         <div className="hero-content">
-          <a
-            href="/en/"
-            className="logo"
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate("/en/");
-            }}
-          >
-            <img src="/logo-digital-lab.png" alt="Digital Lab" />
-            <span>Digital Lab</span>
-          </a>
-
           <div className="badge">
             <span></span>
             Digital studio for entrepreneurs
@@ -8816,12 +8804,6 @@ function App() {
 
           <div className="hero-glass-layout">
           <div className="hero-content">
-          
-            <a href="#" className="logo">
-          <img src="/logo-digital-lab.png" alt="Digital Lab" />
-          <span>Digital Lab</span>
-        </a>
-        
             <div className="badge">
               <span></span>
               Studio digital pour entrepreneurs
