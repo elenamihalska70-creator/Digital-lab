@@ -1,0 +1,324 @@
+/* DL-HERO-WEBSITE-01 — Glass Cubes hero.
+   Layout is expressed from the clip geometry, not from viewport offsets: across the whole loop the crystals stay
+   within x 38–97 % and y 4–95 % of the 16:9 frame. .hero-glass-visual is the crystal box (it reserves its space,
+   so nothing shifts while the poster or the video loads); the full frame overflows to the left behind the text,
+   where it is empty and fully faded by the mask. All rules are scoped to .hero.hero--glass. */
+
+.hero.hero--glass {
+  --hero-glass-copy: min(600px, 42vw);
+  /* About +30-35 % over the first integration (518 -> 680 px at 1440, 369 -> 481 px at 1024). */
+  --hero-glass-crystal: min(680px, 47vw);
+  --hero-glass-gap: clamp(24px, 2.8vw, 40px);
+}
+
+/* Title harmonised with the "Gestion des réseaux sociaux" hero (.sm-hero-copy h1): same weight, line height,
+   tracking and violet -> pink accent. Sizes stay with the homepage rules, adapted to the FR/EN lines. */
+.hero.hero--glass h1 {
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.hero.hero--glass h1 .hero-title-accent {
+  background: linear-gradient(95deg, #efc4ff, #ff9acb);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* DL-HERO-04 — no violet glow behind the copy, and no layer shaped around it either (validated in Design Lab,
+   prototypes/hero-final-03, then reworked after visual review). The hero is treated as one scene lit by the
+   object: the localized violet sources on the text side are calmed at the source, the whole hero gets a very wide
+   left-to-right calming gradient with no identifiable shape, and the only light added is an ambient glow attached
+   to the Glass Cubes that spreads faintly towards the centre and the left. */
+
+/* One base for the whole hero: the dark vertical gradient, without the localized violet pools at 16 % and 50 %
+   that sat behind the copy (the light now comes from the glow around the crystals). */
+.hero.hero--glass {
+  background: linear-gradient(180deg, #05000d 0%, #0b0418 52%, #05000d 100%);
+}
+
+/* Smoke on the text side and in the centre: much quieter, still moving, so the left keeps some atmosphere
+   without a violet patch under the text. The smoke on the crystal side is untouched. */
+.hero.hero--glass .smoke-left,
+.hero.hero--glass .smoke-ribbon-one {
+  filter: opacity(0.16);
+}
+
+.hero.hero--glass .smoke-center {
+  filter: opacity(0.5);
+}
+
+/* Very wide calming over the full width of the hero (it replaces the edge vignette of .hero::after): darkest at
+   the far left, gone well before the crystals, eased so that no edge can be seen. */
+.hero.hero--glass::after {
+  background: linear-gradient(90deg,
+    rgba(5, 0, 13, 0.28) 0%, rgba(5, 0, 13, 0.25) 14%, rgba(5, 0, 13, 0.18) 30%, rgba(5, 0, 13, 0.1) 44%,
+    rgba(5, 0, 13, 0.04) 56%, transparent 66%, transparent 86%, rgba(5, 0, 13, 0.12) 100%);
+}
+
+/* Ambient light of the object: attached to the crystal box, so it follows the crystals at every width. Below the
+   video (z 3), which is screen-blended over it. A core around the crystals plus a much wider, fainter wash whose
+   centre is shifted to the left, both fading to zero inside the layer. */
+.hero-glass-visual::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -75% -150%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 13% 19% at 50% 50%,
+      rgba(104, 82, 236, 0.2) 0%, rgba(96, 72, 224, 0.14) 35%, rgba(84, 60, 204, 0.06) 70%, transparent 100%),
+    radial-gradient(ellipse 34% 40% at 43% 50%,
+      rgba(82, 60, 200, 0.1) 0%, rgba(74, 52, 186, 0.075) 25%, rgba(64, 44, 168, 0.045) 50%,
+      rgba(52, 34, 140, 0.018) 75%, transparent 100%);
+}
+
+/* Badge and primary CTA: neutral depth instead of a violet halo (the CTA keeps its gradient and hover state). */
+.hero.hero--glass .badge {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.hero.hero--glass .hero-buttons .btn-primary:not(:hover) {
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 961px) {
+  /* The 16:9 frame overflows behind the copy: keep it transparent there, with a long eased edge so the dark frame
+     never reads as a block. The crystals start at 38 % of the frame over the whole loop. */
+  .hero.hero--glass .hero-glass-media {
+    --hero-glass-mask-x: linear-gradient(90deg, transparent 0%, transparent 25%, rgba(0, 0, 0, 0.08) 28%, rgba(0, 0, 0, 0.22) 31%, rgba(0, 0, 0, 0.45) 34%, rgba(0, 0, 0, 0.72) 36.5%, #000 38.5%, #000 88%, rgba(0, 0, 0, 0.8) 93.5%, rgba(0, 0, 0, 0.3) 97.5%, transparent 100%);
+  }
+}
+
+/* Tablet and mobile: the copy sits above the crystals and every smoke layer passes behind it, so all of them are
+   quieter; the calming runs from the top down and the object's light rises faintly towards the text. */
+@media (max-width: 960px) {
+  .hero.hero--glass .smoke-left,
+  .hero.hero--glass .smoke-ribbon-one {
+    filter: opacity(0.14);
+  }
+
+  .hero.hero--glass .smoke-center {
+    filter: opacity(0.32);
+  }
+
+  .hero.hero--glass .smoke-right {
+    filter: opacity(0.5);
+  }
+
+  .hero.hero--glass::after {
+    background: linear-gradient(180deg,
+      rgba(5, 0, 13, 0.22) 0%, rgba(5, 0, 13, 0.2) 30%, rgba(5, 0, 13, 0.13) 48%, rgba(5, 0, 13, 0.05) 60%,
+      transparent 70%);
+  }
+
+  .hero-glass-visual::before {
+    inset: -110% -90%;
+    background:
+      radial-gradient(ellipse 19% 17% at 50% 52%,
+        rgba(118, 94, 244, 0.36) 0%, rgba(104, 80, 232, 0.27) 30%, rgba(88, 64, 210, 0.13) 60%,
+        rgba(72, 50, 180, 0.04) 85%, transparent 100%),
+      radial-gradient(ellipse 46% 30% at 50% 48%,
+        rgba(82, 60, 200, 0.09) 0%, rgba(74, 52, 186, 0.06) 25%, rgba(64, 44, 168, 0.03) 50%,
+        rgba(52, 34, 140, 0.01) 75%, transparent 100%);
+  }
+}
+
+.hero-glass-layout {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, var(--hero-glass-copy)) minmax(0, var(--hero-glass-crystal));
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--hero-glass-gap);
+}
+
+.hero-glass-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.953;
+}
+
+.hero-glass-media {
+  --hero-glass-mask-x: linear-gradient(90deg, transparent 0%, #000 34%, #000 88%, rgba(0, 0, 0, 0.8) 93.5%, rgba(0, 0, 0, 0.3) 97.5%, transparent 100%);
+  --hero-glass-mask-y: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 3%, rgba(0, 0, 0, 0.8) 7%, #000 12%, #000 85%, rgba(0, 0, 0, 0.8) 92%, rgba(0, 0, 0, 0.3) 96.5%, transparent 100%);
+  --hero-glass-mask-r: radial-gradient(ellipse 70% 76% at 67% 50%, #000 60%, transparent 100%);
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: -64.4%;
+  width: 169.5%;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+  filter: brightness(1.13) saturate(1.1);
+  mix-blend-mode: screen;
+  -webkit-mask-image: var(--hero-glass-mask-x), var(--hero-glass-mask-y), var(--hero-glass-mask-r);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--hero-glass-mask-x), var(--hero-glass-mask-y), var(--hero-glass-mask-r);
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.hero-glass-poster,
+.hero-glass-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-glass-video {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.hero-glass-media.is-playing .hero-glass-video {
+  opacity: 1;
+}
+
+.hero-glass-pause {
+  position: absolute;
+  z-index: 6;
+  right: 2%;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(199, 168, 255, 0.28);
+  border-radius: 999px;
+  color: #ebe6ff;
+  font-size: 11px;
+  line-height: 1;
+  background: rgba(11, 4, 24, 0.55);
+  backdrop-filter: blur(8px);
+  opacity: 0.62;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-glass-pause:hover,
+.hero-glass-pause:focus-visible {
+  opacity: 1;
+  border-color: rgba(199, 168, 255, 0.7);
+}
+
+.hero-glass-pause:focus-visible {
+  outline: 2px solid #c7a8ff;
+  outline-offset: 3px;
+}
+
+/* Desktop: text and crystals read as one centred group. */
+@media (min-width: 961px) {
+  /* Denser first screen, like the social media hero: the group starts just below the header
+     instead of being centred in a full viewport. */
+  .hero.hero--glass {
+    min-height: 0;
+    align-items: flex-start;
+    /* The hero repeats no logo (the header carries it), so the whole group sits 24 px higher. */
+    padding-top: 0;
+    padding-bottom: clamp(40px, 4vw, 64px);
+  }
+
+  .hero.hero--glass .hero-content {
+    margin-bottom: clamp(0px, 5vw, 72px);
+    max-width: none;
+    align-items: flex-start;
+    text-align: left;
+    container: hero-glass-copy / inline-size;
+  }
+
+  .hero.hero--glass .badge {
+    margin-bottom: 30px;
+  }
+
+  .hero.hero--glass h1 {
+    margin: 0 0 24px;
+    /* Longest line ("Transformons vos idées" / "into digital solutions.") fills the text column. */
+    font-size: clamp(34px, 8.3cqi, 58px);
+  }
+
+  .hero.hero--glass p {
+    max-width: 34em;
+    margin: 0 0 36px;
+    font-size: clamp(16px, 1.3vw, 19px);
+  }
+
+  .hero.hero--glass .hero-buttons {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1180px) {
+  .hero.hero--glass {
+    padding-top: 44px;
+  }
+}
+
+/* When the two CTAs no longer fit side by side in the text column (FR below ~580 px, EN below ~500 px),
+   stack them at one shared width instead of letting the second one wrap on its own. */
+@container hero-glass-copy (max-width: 579px) {
+  .hero.hero--glass .hero-content:lang(fr) .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
+    gap: 12px;
+  }
+}
+
+@container hero-glass-copy (max-width: 499px) {
+  .hero.hero--glass .hero-content:lang(en) .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
+    gap: 12px;
+  }
+}
+
+/* Tablet and mobile: the existing centred text stays as it is, the crystals follow below it. */
+@media (max-width: 960px) {
+  .hero.hero--glass .hero-content {
+    margin-top: -20px;
+  }
+
+  .hero-glass-layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: clamp(20px, 5vw, 36px);
+  }
+
+  .hero-glass-visual {
+    width: min(74vw, 560px);
+  }
+
+  .hero-glass-pause {
+    width: 44px;
+    height: 44px;
+    right: 0;
+  }
+}
+
+/* Phones: the crystals use almost the full width; the pause button stays inside the viewport. */
+@media (max-width: 600px) {
+  .hero-glass-visual {
+    width: min(92vw, 400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glass-video {
+    display: none;
+  }
+}

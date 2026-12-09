@@ -27,3 +27,22 @@ Visual review used original and optimized frames at approximately 9%, 50% and 91
 For replacement, ask the owner for original CapCut projects or clean exports for the transformation, MicroAssist and reservation clips; the source timeline and licensed stock for Pictory's MicroAssist Expert; and original licensed MiniMax/Hailuo generations or clean exports for the audit and communications clips. Verify the applicable terms and maintain any required credit. Marks change corners and sometimes sit next to subtitles or demo UI. Reframing to remove them risks cutting meaningful content. Use composition-only reframing after rights review if a clean export is unavailable; keep the full frame in the meantime.
 
 Future re-exports can use FFmpeg libx264, CRF 21, fast preset, yuv420p, AAC 80 kb/s, and `-movflags +faststart`. The current derivatives use a 1,600 kb/s video peak cap and a 720 kb/s cap for the long portrait clip, with a matching VBV buffer. Preserve the source aspect ratio and audio. Run the normal and both standby builds, then run `node scripts/check-video-ui.mjs` with Playwright Chromium available.
+
+## Homepage hero exception (DL-HERO-WEBSITE-01)
+
+The FR/EN homepage Glass Cubes hero is the only clip that plays without interaction. It is a decorative, muted loop (`autoplay muted loop playsInline`, no audio track) at `/media/hero/glass-cubes-loop.mp4`. It is 3,194,384 bytes, 1280×720 H.264, faststart, 14.83 s.
+
+The file is already a web derivative. The `public/videos/` + `media/web-videos/` pipeline would need a second identical copy, so the clip is published once from `public/media/hero/`, outside that pipeline.
+
+The poster `/media/hero/glass-cubes-poster.webp` is the first frame of the loop, 89,090 bytes.
+
+Loading rules:
+- The poster is the first paint and the only hero media in prerendered HTML.
+- The clip is requested no earlier than 1.2 s after the `load` event, during idle time.
+- The clip is never requested with `prefers-reduced-motion: reduce`, with Save-Data, or on 2G connections.
+- Playback pauses while the hero is off screen.
+- A labelled FR/EN pause button is provided.
+
+Checks:
+- `scripts/check-video-ui.mjs` tracks hero requests separately. It requires them on `/` and `/en/` and forbids them on every other page. All other clips still require an interaction.
+- `scripts/check-hero-ui.mjs` covers prerendered HTML, the post-load delay, reduced motion, Save-Data, the loop, pause and layout.
