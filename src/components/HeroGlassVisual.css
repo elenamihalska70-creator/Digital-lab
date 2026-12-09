@@ -55,7 +55,10 @@
   pointer-events: none;
   background: #17131e;
   -webkit-mask-image: var(--hero-glass-neutral-mask);
+  -webkit-mask-composite: var(--hero-glass-mask-mode-webkit, source-over);
   mask-image: var(--hero-glass-neutral-mask);
+  /* desktop: the cloud layers add up; tablet and mobile: the oval is intersected with the vertical fade */
+  mask-composite: var(--hero-glass-mask-mode, add);
 }
 
 /* Badge and primary CTA: neutral depth instead of a violet halo (the CTA keeps its gradient and hover state). */
@@ -80,10 +83,20 @@
     --hero-glass-veil-rx: calc(var(--hero-glass-copy) * 0.5 + var(--hero-glass-gap) + var(--hero-glass-crystal) * 0.42);
     /* the layer ends at the bottom of the layout: the ellipse reaches zero just there, so no horizontal edge */
     --hero-glass-veil-ry: calc((var(--hero-glass-crystal) * 0.4765 + clamp(0px, 5vw, 72px) / 2) * 1.02);
-    --hero-glass-neutral-mask: radial-gradient(ellipse var(--hero-glass-veil-rx) var(--hero-glass-veil-ry)
-      at var(--hero-glass-copy-cx) var(--hero-glass-copy-cy),
-      rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.92) 35%, rgba(0, 0, 0, 0.86) 50%, rgba(0, 0, 0, 0.72) 62%,
-      rgba(0, 0, 0, 0.5) 73%, rgba(0, 0, 0, 0.28) 83%, rgba(0, 0, 0, 0.11) 92%, transparent 100%);
+    /* A soft cloud rather than one ellipse: a main ellipse over the whole copy (no opaque plateau, so no rounded
+       rectangle) plus two smaller, offset ones over the title and over the paragraph and CTAs. They add up behind the
+       text and their outer edges stay irregular and diffuse. */
+    --hero-glass-neutral-mask:
+      radial-gradient(ellipse var(--hero-glass-veil-rx) var(--hero-glass-veil-ry)
+        at var(--hero-glass-copy-cx) var(--hero-glass-copy-cy),
+        rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.74) 22%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0.42) 56%,
+        rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.11) 83%, rgba(0, 0, 0, 0.03) 93%, transparent 100%),
+      radial-gradient(ellipse calc(var(--hero-glass-copy) * 0.62) calc(var(--hero-glass-veil-ry) * 0.5)
+        at calc(var(--hero-glass-copy-cx) - var(--hero-glass-copy) * 0.06) calc(var(--hero-glass-copy-cy) - var(--hero-glass-veil-ry) * 0.2),
+        rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.5) 35%, rgba(0, 0, 0, 0.26) 65%, rgba(0, 0, 0, 0.08) 85%, transparent 100%),
+      radial-gradient(ellipse calc(var(--hero-glass-copy) * 0.66) calc(var(--hero-glass-veil-ry) * 0.46)
+        at calc(var(--hero-glass-copy-cx) + var(--hero-glass-copy) * 0.05) calc(var(--hero-glass-copy-cy) + var(--hero-glass-veil-ry) * 0.24),
+        rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.5) 35%, rgba(0, 0, 0, 0.26) 65%, rgba(0, 0, 0, 0.08) 85%, transparent 100%);
   }
 
   /* The 16:9 frame overflows behind the copy: keep it transparent there, with a long eased edge so the dark frame
@@ -102,12 +115,20 @@
        the frame). */
     --hero-glass-fade-top: calc(100% - var(--hero-glass-visual-h) - clamp(20px, 5vw, 36px) - 120px);
     --hero-glass-fade-h: calc(clamp(20px, 5vw, 36px) + 120px + var(--hero-glass-visual-h) * 0.1);
-    --hero-glass-neutral-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.94) var(--hero-glass-fade-top),
-      rgba(0, 0, 0, 0.86) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.2),
-      rgba(0, 0, 0, 0.68) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.4),
-      rgba(0, 0, 0, 0.42) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.6),
-      rgba(0, 0, 0, 0.18) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.8),
+    /* An oval centred on the copy (round sides and top, no full-width band), intersected with the long vertical
+       fade that ends at the top of the crystals. */
+    --hero-glass-neutral-mask:
+      radial-gradient(ellipse 95vw 420px at 50% calc(100% - var(--hero-glass-visual-h) - clamp(20px, 5vw, 36px) - 200px),
+        rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.92) 30%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.6) 66%,
+        rgba(0, 0, 0, 0.37) 80%, rgba(0, 0, 0, 0.16) 91%, transparent 100%),
+      linear-gradient(180deg, #000 0%, #000 var(--hero-glass-fade-top),
+      rgba(0, 0, 0, 0.9) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.2),
+      rgba(0, 0, 0, 0.72) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.4),
+      rgba(0, 0, 0, 0.45) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.6),
+      rgba(0, 0, 0, 0.19) calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h) * 0.8),
       transparent calc(var(--hero-glass-fade-top) + var(--hero-glass-fade-h)));
+    --hero-glass-mask-mode: intersect;
+    --hero-glass-mask-mode-webkit: source-in;
   }
 }
 
