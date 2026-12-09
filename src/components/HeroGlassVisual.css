@@ -51,7 +51,7 @@
   content: "";
   position: absolute;
   z-index: 2;
-  inset: -100vh -100vw 0;
+  inset: -100vh -64px 0;
   pointer-events: none;
   background: #17131e;
   -webkit-mask-image: var(--hero-glass-neutral-mask);
