@@ -206,6 +206,39 @@
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
 
+/* DL-HERO-05 — sound button: same discreet control as the pause button, just to its left. */
+.hero-glass-sound {
+  position: absolute;
+  z-index: 6;
+  right: calc(2% + 44px);
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(199, 168, 255, 0.28);
+  border-radius: 999px;
+  color: #ebe6ff;
+  background: rgba(11, 4, 24, 0.55);
+  backdrop-filter: blur(8px);
+  opacity: 0.62;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-glass-sound[aria-pressed="true"],
+.hero-glass-sound:hover,
+.hero-glass-sound:focus-visible {
+  opacity: 1;
+  border-color: rgba(199, 168, 255, 0.7);
+}
+
+.hero-glass-sound:focus-visible {
+  outline: 2px solid #c7a8ff;
+  outline-offset: 3px;
+}
+
 .hero-glass-pause:hover,
 .hero-glass-pause:focus-visible {
   opacity: 1;
@@ -307,6 +340,12 @@
     width: 44px;
     height: 44px;
     right: 0;
+  }
+
+  .hero-glass-sound {
+    width: 44px;
+    height: 44px;
+    right: 52px;
   }
 }
 

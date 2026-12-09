@@ -42,6 +42,7 @@ Loading rules:
 - The clip is never requested with `prefers-reduced-motion: reduce`, with Save-Data, or on 2G connections.
 - Playback pauses while the hero is off screen.
 - A labelled FR/EN pause button is provided.
+- An optional sound (the clip's original audio, `/media/hero/glass-cubes-sound.mp3`, 239 KB) is downloaded only after a click on the sound button. It follows the video and is never present without it. See `docs/DL-HERO-05-SOUND.md`.
 
 Checks:
 - `scripts/check-video-ui.mjs` tracks hero requests separately. It requires them on `/` and `/en/` and forbids them on every other page. All other clips still require an interaction.
