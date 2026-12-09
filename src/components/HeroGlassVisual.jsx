@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./HeroGlassVisual.css";
+import { createHeroSound } from "./heroGlassSound";
 
 // DL-HERO-WEBSITE-01 — Glass Cubes hero visual (validated in DigitalLab-Design-Lab/prototypes/hero-final-01).
 // The poster is the first frame of the loop, so the video takes over without a visible jump.
@@ -28,10 +29,17 @@ export function HeroGlassVisual({ isEnglish = false }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
+  // DL-HERO-05 — optional original sound, off by default, started only by a click on the sound button.
+  const soundRef = useRef(null);
+  const [soundOn, setSoundOn] = useState(false);
+  const [soundAvailable] = useState(() => typeof window !== "undefined" && Boolean(window.AudioContext || window.webkitAudioContext));
 
   useEffect(() => {
     const media = window.matchMedia(motionQuery);
-    const change = () => setReducedMotion(media.matches);
+    const change = () => {
+      setReducedMotion(media.matches);
+      if (media.matches) setSoundOn(false); // the video and its sound stop together
+    };
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);
   }, []);
@@ -78,6 +86,39 @@ export function HeroGlassVisual({ isEnglish = false }) {
 
   const animated = shouldLoad && !reducedMotion;
 
+  // The sound engine follows the video element: created lazily, told when the element changes, closed on unmount.
+  useEffect(() => {
+    const sound = soundRef.current;
+    if (!sound) return;
+    if (animated) sound.videoChanged();
+    else {
+      // no video any more (reduced motion switched on): the sound has nothing to follow
+      sound.disable();
+      sound.videoChanged();
+    }
+  }, [animated]);
+  useEffect(() => () => soundRef.current?.destroy(), []);
+  useEffect(() => {
+    if (!rootRef.current) return;
+    // read-only diagnostics for scripts/check-hero-sound.mjs
+    rootRef.current.dlHeroSoundState = () => soundRef.current?.state() ?? null;
+  }, []);
+
+  const toggleSound = () => {
+    soundRef.current ||= createHeroSound({ getVideo: () => videoRef.current });
+    if (soundOn) {
+      setSoundOn(false);
+      soundRef.current.disable();
+      return;
+    }
+    setSoundOn(true);
+    // called synchronously inside the click: the browser only allows audio after a user gesture
+    soundRef.current.enable().catch(() => {
+      setSoundOn(false);
+      soundRef.current?.disable();
+    });
+  };
+
   return (
     <div className="hero-glass-visual" ref={rootRef} aria-hidden={animated ? undefined : "true"}>
       <div className={`hero-glass-media${animated && isPlaying ? " is-playing" : ""}`} aria-hidden="true">
@@ -110,6 +151,24 @@ export function HeroGlassVisual({ isEnglish = false }) {
           onClick={() => setPaused((value) => !value)}
         >
           <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+        </button>
+      )}
+      {animated && soundAvailable && (
+        <button
+          type="button"
+          className="hero-glass-sound"
+          aria-pressed={soundOn}
+          aria-label={soundOn
+            ? (isEnglish ? "Turn the sound off" : "Couper le son")
+            : (isEnglish ? "Turn the sound on" : "Activer le son")}
+          onClick={toggleSound}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
+            <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none" />
+            {soundOn
+              ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+              : <path d="m16 9 5 6M21 9l-5 6" />}
+          </svg>
         </button>
       )}
     </div>
