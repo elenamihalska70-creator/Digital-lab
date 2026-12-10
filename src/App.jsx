@@ -40,6 +40,7 @@ import {
   getServicePackageSummary, getServicePackageTerms, formatPackagePrice, getBillingLabel, SERVICE_PACKAGE_TIMING,
 } from "./utils/servicePackages";
 import { getTaxMention } from "./config/taxMention";
+import { groupServicesByPole } from "./config/servicePoles";
 import { buildQuoteMailto } from "./utils/quoteMailto";
 
 const auditLandingPath = "/audit-site-web";
@@ -1672,7 +1673,7 @@ function ContactIcon({ type }) {
   );
 }
 
-function ServiceGallery({ service, isOpen }) {
+function ServiceGallery({ service, isOpen, isEnglish = false }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -1724,7 +1725,7 @@ function ServiceGallery({ service, isOpen }) {
 
             return (
               <img
-                alt={`Aperçu ${index + 1} pour ${service.title}`}
+                alt={isEnglish ? `Preview ${index + 1} for ${service.title}` : `Aperçu ${index + 1} pour ${service.title}`}
                 className={index === safeActiveIndex ? "is-active" : ""}
                 decoding="async"
                 key={image}
@@ -1744,10 +1745,10 @@ function ServiceGallery({ service, isOpen }) {
         <span className="service-gallery-overlay"></span>
       </div>
 
-      <div className="service-gallery-dots" role="group" aria-label={`Aperçus pour ${service.title}`}>
+      <div className="service-gallery-dots" role="group" aria-label={isEnglish ? `Previews for ${service.title}` : `Aperçus pour ${service.title}`}>
         {visibleImages.map((image, index) => (
           <button
-            aria-label={`Afficher l’aperçu ${index + 1}`}
+            aria-label={isEnglish ? `Show preview ${index + 1}` : `Afficher l’aperçu ${index + 1}`}
             className={index === safeActiveIndex ? "is-active" : ""}
             key={image}
             type="button"
@@ -1811,9 +1812,46 @@ function ServiceAccordionCard({ service, onNavigate, isEnglish = false }) {
             </a>
           )}
         </div>
-        <ServiceGallery isOpen={isOpen} service={service} />
+        <ServiceGallery isOpen={isOpen} service={service} isEnglish={isEnglish} />
       </div>
     </details>
+  );
+}
+
+// DL-HOMEPAGE-LOT-01 — the homepage services, grouped into three poles. Each pole keeps the existing
+// ServiceAccordionCard (native <details>), so content, links and keyboard behaviour are unchanged.
+function ServicePoles({ services: serviceList, onNavigate, isEnglish = false, revealCards = false }) {
+  const lang = isEnglish ? "en" : "fr";
+  const { poles, unassigned } = groupServicesByPole(serviceList);
+  let cardIndex = 0;
+  const renderCard = (service) => {
+    const card = <ServiceAccordionCard service={service} onNavigate={onNavigate} isEnglish={isEnglish} />;
+    const index = cardIndex++;
+    return revealCards ? (
+      <div className="reveal-on-scroll reveal-card" key={service.title} style={{ "--reveal-delay": `${index * 80}ms` }}>
+        {card}
+      </div>
+    ) : (
+      <div key={service.title}>{card}</div>
+    );
+  };
+
+  return (
+    <div className="service-poles">
+      {poles.map((pole) => {
+        const headingId = `${isEnglish ? "en-" : ""}service-pole-${pole.id}`;
+        return (
+          <div className="service-pole" key={pole.id} role="group" aria-labelledby={headingId}>
+            <div className="service-pole-head">
+              <h3 id={headingId}>{pole.title[lang]}</h3>
+              <p>{pole.description[lang]}</p>
+            </div>
+            <div className="service-pole-items">{pole.services.map(renderCard)}</div>
+          </div>
+        );
+      })}
+      {unassigned.length > 0 && <div className="services-accordion">{unassigned.map(renderCard)}</div>}
+    </div>
   );
 }
 
@@ -4802,11 +4840,7 @@ function EnglishHomePage({ onNavigate }) {
             <p>Each service solves a concrete need: getting found, saving time, or steering your project with more clarity.</p>
           </div>
 
-          <div className="services-accordion">
-            {englishServices.map((service) => (
-              <ServiceAccordionCard key={service.title} service={service} onNavigate={onNavigate} isEnglish />
-            ))}
-          </div>
+          <ServicePoles services={englishServices} onNavigate={onNavigate} isEnglish />
         </div>
       </section>
 
@@ -8873,17 +8907,7 @@ function App() {
               <p>Chaque service répond à un besoin concret : être visible, gagner du temps ou mieux piloter votre projet.</p>
             </div>
 
-            <div className="services-accordion">
-              {services.map((service, index) => (
-                <div
-                  className="reveal-on-scroll reveal-card"
-                  key={service.title}
-                  style={{ "--reveal-delay": `${index * 80}ms` }}
-                >
-                  <ServiceAccordionCard service={service} onNavigate={navigate} />
-                </div>
-              ))}
-            </div>
+            <ServicePoles services={services} onNavigate={navigate} revealCards />
           </div>
         </section>
 
