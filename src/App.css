@@ -9583,8 +9583,10 @@
     min-height: 118px;
   }
 
+  /* DL-HOMEPAGE-LOT-01: no min-height here. With aspect-ratio 16/10 a 190px minimum height forced a
+     304px minimum width, which overflowed the card below ~360px. The ratio alone sets the height. */
   .service-gallery-frame {
-    min-height: 190px;
+    min-height: 0;
   }
 
   .estimator-panel {
@@ -13254,5 +13256,180 @@ video[data-hover-preview] {
 @media(max-width:600px) {
   .sm-hero .sm-hero-visual::before {
     background-image:image-set(url('/projects/social/hero-integration-06/scene-1004.webp') 1x,url('/projects/social/hero-integration-06/scene-1672.webp') 2x);
+  }
+}
+
+/* DL-HOMEPAGE-LOT-01 — Services grouped into three compact poles (Design Lab audit, proposal B).
+   Scoped to .service-pole so ServiceAccordionCard keeps its look elsewhere. */
+.service-poles {
+  display: grid;
+  gap: 18px;
+}
+
+.service-pole {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding: 26px 28px;
+  border: 1px solid rgba(199, 168, 255, 0.14);
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+}
+
+.service-pole-head h3 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.service-pole-head p {
+  margin: 0;
+  color: #dcd2ff;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.service-pole-items {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.service-pole .service-accordion-card {
+  border-radius: 20px;
+}
+
+/* Icon and toggle share the title's row, so they stay centred on the title whatever its length. */
+.service-pole .service-accordion-card summary {
+  grid-template-columns: 40px minmax(0, 1fr) 34px;
+  grid-template-areas:
+    "icon title toggle"
+    ". copy .";
+  column-gap: 14px;
+  row-gap: 2px;
+  align-items: center;
+  min-height: 0;
+  padding: 14px 20px;
+}
+
+.service-pole .solution-summary-copy {
+  display: contents;
+}
+
+.service-pole .solution-icon {
+  grid-area: icon;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 14px;
+}
+
+.service-pole .solution-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.service-pole .solution-summary-copy strong {
+  grid-area: title;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.service-pole .solution-summary-copy span {
+  grid-area: copy;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.service-pole .solution-toggle {
+  grid-area: toggle;
+}
+
+/* Inside a pole the service column is narrower: the opened content is stacked and aligned with the title,
+   and the gallery can no longer push past the card edge. */
+.service-pole .solution-details {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 4px 20px 22px 74px;
+}
+
+.service-pole .service-gallery {
+  width: 100%;
+  max-width: 520px;
+}
+
+@media (max-width: 960px) {
+  .service-pole {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px 20px;
+  }
+
+  .service-pole .solution-details {
+    padding: 2px 16px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .service-pole {
+    gap: 14px;
+    padding: 18px 14px;
+    border-radius: 22px;
+  }
+
+  .service-pole-head h3 {
+    margin-bottom: 6px;
+    font-size: 19px;
+  }
+
+  .service-pole-head p {
+    font-size: 14.5px;
+  }
+
+  .service-pole-items {
+    gap: 8px;
+  }
+
+  .service-pole .service-accordion-card summary {
+    grid-template-columns: 36px minmax(0, 1fr) 30px;
+    column-gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .service-pole .solution-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .service-pole .solution-toggle {
+    width: 30px;
+    height: 30px;
+  }
+
+  .service-pole .solution-summary-copy strong {
+    font-size: 16.5px;
+  }
+
+  .service-pole .solution-summary-copy span {
+    font-size: 14px;
+  }
+
+  .service-pole .solution-details {
+    padding: 2px 14px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .service-pole {
+    padding: 16px 10px;
+  }
+
+  .service-pole .service-accordion-card summary {
+    column-gap: 10px;
+    padding: 12px 10px;
   }
 }
