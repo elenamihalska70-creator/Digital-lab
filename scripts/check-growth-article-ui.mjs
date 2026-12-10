@@ -48,14 +48,19 @@ try {
     assert.equal(await page.locator("table tbody tr").count(), 4);
     assert.equal(await page.locator(".blog-article-body li").count(), 16);
     assert.equal(await page.locator(".blog-table-scroll").getAttribute("tabindex"), "0");
-    assert.equal(await page.locator("main time").count(), 0, "no invented publication date");
+    assert.equal(await page.locator("main time").count(), article.publishedAt ? 1 : 0);
+    if (article.publishedAt) {
+      assert.equal(await page.locator("main time").getAttribute("datetime"), article.publishedAt);
+      assert.equal(await page.locator("main time").innerText(), "10 décembre 2026");
+      assert.equal(await page.locator("main .blog-publication-status").count(), 0);
+    }
     const structured = JSON.parse(await page.locator("#blog-article-structured-data").textContent())["@graph"];
     const posting = structured.find((item) => item["@type"] === "BlogPosting");
     assert.equal(posting.headline, article.title);
     assert.equal(posting.inLanguage, "fr");
     assert.equal(posting.author.name, article.author);
     assert.equal(posting.articleSection, article.tags[0]);
-    assert.equal(posting.datePublished, undefined);
+    assert.equal(posting.datePublished ?? null, article.publishedAt);
     assert.equal(structured.find((item) => item["@type"] === "BreadcrumbList").itemListElement[2].item, "https://www.digitallab.studio" + path);
     for (const cta of [article.primaryCta, article.secondaryCta]) assert.equal(await page.getByRole("link", { name: cta.label, exact: true }).getAttribute("href"), cta.href);
     const hrefs = await page.locator("main a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
@@ -87,7 +92,7 @@ try {
   const html = readFileSync(`dist${path}/index.html`, "utf8");
   for (const value of [article.title, article.metaTitle, "BlogPosting", "BreadcrumbList", "Chatbot classique"]) assert.ok(html.includes(value));
   assert.equal(readFileSync("dist/sitemap.xml", "utf8").includes("https://www.digitallab.studio" + path), isPublishedArticle(article));
-  results.push("PASS prerendered article HTML and publication-aware sitemap; no publication date generated");
+  results.push("PASS prerendered article HTML and publication-aware sitemap; fixed editorial publication date retained");
   writeFileSync(`${directory}/results.txt`, results.join("\n") + "\n");
   console.log(results.join("\n"));
 } finally {
