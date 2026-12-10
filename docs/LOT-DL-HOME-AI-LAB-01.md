@@ -44,7 +44,7 @@ Cibles du LOT : ≤ 1 850 px à 1440 ✔, ≤ 2 250 px à 390 ✔, image ≥ 670
 | `npm run check:services:ui` | OK |
 | `npm run check:hero:sound` | OK |
 | `npm run check:ai-lab:ui` (nouveau) | **12/12** ; échoue volontairement sur `origin/main` (galeries 3/3/3) |
-| `node scripts/check-carousel-ui.mjs` | **Instable** : exécution 1 = 6/6 `dist` puis échec `cloudflare-TEST fr 1440` ; exécution 2 = échec `dist en 1440`. Message : « No 3750 ms carousel interval ». Comparaison avec `origin/main` interrompue (mémoire système insuffisante) : **non concluant, à refaire**. Script non modifié. |
+| `node scripts/check-carousel-ui.mjs` | **Échec intermittent préexistant**, non lié au LOT (voir « Diagnostic check-carousel-ui »). Script non modifié. |
 
 Contrôles complémentaires (non versionnés, `review.local/`) :
 - Clavier : 17 arrêts de tabulation dans la section (FR 1440, EN 390), contour de focus visible sur chacun ; Fin / Début / Entrée fonctionnels.
@@ -61,4 +61,17 @@ Contrôles complémentaires (non versionnés, `review.local/`) :
 
 ## Limites
 - Chromium uniquement ; pas de test sur iPhone/Android réels ni lecteur d'écran réel (à faire sur la preview).
-- `check-carousel-ui` à requalifier (voir ci-dessus).
+- `check-carousel-ui` : échec intermittent préexistant à 1440 px, documenté ci-dessous, hors périmètre.
+
+
+## Diagnostic check-carousel-ui (11/12/2026)
+
+- Symptôme : « No 3750 ms carousel interval », uniquement à 1440 px, à des endroits différents d'une exécution à l'autre (`dist` ou `cloudflare-TEST.local`, FR ou EN).
+- La durée attendue est cohérente avec le code : `AILabCarousel.jsx` utilise toujours `setInterval(…, 3750)` (fichier non modifié).
+- Reproduction ciblée (`review.local/diag-carousel.mjs` : mêmes étapes que le test jusqu'à la recherche de l'intervalle, un seul navigateur, exécutions séquentielles, `dist` uniquement, FR/EN × 1440/390 × 6) :
+  - build `origin/main` : **2 échecs / 24** (fr 1440, en 1440) ;
+  - build du LOT : **2 échecs / 24** (fr 1440) ;
+  - 390 px : 0 échec dans les deux cas.
+- Signature identique dans les deux builds : au moment de l'échec, **aucun** carrousel de la page n'a d'intervalle actif (y compris ceux qui sont visibles et jamais touchés), l'espion `setInterval` du test est bien installé, les notifications de visibilité (IntersectionObserver) sont les mêmes que dans les exécutions réussies, la souris n'est pas sur le carrousel et le focus est sorti ; le carrousel n'avance pas non plus après 3 750 ms d'horloge simulée.
+- Conclusion : défaut **préexistant** du dispositif de test (interaction entre l'horloge simulée de Playwright, `page.clock`, et le démarrage de l'autoplay React lorsque plusieurs carrousels sont visibles à 1440 px) ; il concerne les carrousels du Laboratoire IA mais ne dépend pas de la nouvelle mise en page. Cause racine exacte non isolée (diagnostic volontairement léger). Ni le test, ni les durées, ni les animations n'ont été modifiés.
+- Recommandation hors périmètre : LOT séparé pour fiabiliser `check-carousel-ui` (par exemple attendre l'intervalle au lieu de le lire après 30 ms réelles, ou installer l'horloge après le premier rendu).
