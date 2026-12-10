@@ -1250,15 +1250,42 @@
   }
 }
 
-/* Compact "AI lab" section: internal experiments, kept visually lighter than the portfolio. */
+/* "AI lab" section (DL-HOME-AI-LAB-01): editorial layout, one experiment per row,
+   alternating sides on desktop. The Ice Silver band is scoped to this section only. */
 .section.ai-lab-section {
-  padding-top: clamp(24px, 4vw, 48px);
+  --ai-lab-gutter: 24px;
+  padding: 72px var(--ai-lab-gutter) 76px;
+  background:
+    radial-gradient(50% 60% at 0% 0%, rgba(124, 77, 255, 0.07), transparent 70%),
+    radial-gradient(40% 50% at 100% 100%, rgba(120, 160, 230, 0.1), transparent 70%),
+    linear-gradient(180deg, #f6f8fc 0%, #e8eef5 100%);
+}
+
+.section.ai-lab-section .section-heading {
+  max-width: 980px;
+  margin-bottom: 40px;
+}
+
+.section.ai-lab-section .section-heading span {
+  color: #5428d6;
+}
+
+.section.ai-lab-section .section-heading h2 {
+  color: #0d1426;
+  -webkit-text-fill-color: #0d1426;
+  background: none;
+  text-shadow: none;
+}
+
+.section.ai-lab-section .section-heading p {
+  max-width: 920px;
+  color: #2b3347;
 }
 
 .ai-lab-experiments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1266,34 +1293,43 @@
 
 .ai-lab-experiment {
   display: grid;
-  align-content: start;
-  gap: 16px;
-  padding: 24px 22px;
-  border: 1px solid rgba(199, 168, 255, 0.16);
-  border-radius: 22px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+/* Even rows: text left, visual right (visual order only; DOM order stays visual → text). */
+.ai-lab-experiment:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+}
+
+.ai-lab-experiment:nth-child(even) > .ai-lab-carousel {
+  order: 2;
 }
 
 .ai-lab-experiment-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 8px 14px;
+  margin-bottom: 16px;
 }
 
 .ai-lab-experiment h3 {
   margin: 0;
-  color: #fff;
-  font-size: 20px;
+  color: #0d1426;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.15;
 }
 
 .ai-lab-status {
   padding: 6px 10px;
-  border: 1px solid rgba(199, 168, 255, 0.28);
+  border: 1px solid rgba(84, 40, 214, 0.3);
   border-radius: 999px;
-  color: #c7a8ff;
+  color: #4a22c4;
+  background: rgba(84, 40, 214, 0.08);
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
@@ -1302,7 +1338,7 @@
 
 .ai-lab-experiment dl {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
 }
 
@@ -1315,23 +1351,83 @@
 
 .ai-lab-experiment dt {
   margin-bottom: 4px;
-  color: #c7a8ff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  color: #5428d6;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .ai-lab-experiment dd {
   margin: 0;
-  color: #dcd2ff;
-  font-size: 14.5px;
-  line-height: 1.6;
+  color: #2b3347;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
+/* Tablet and mobile: one column, visual above its description. */
 @media (max-width: 900px) {
+  .section.ai-lab-section {
+    --ai-lab-gutter: 20px;
+  }
+
+  .ai-lab-experiment,
+  .ai-lab-experiment:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ai-lab-experiment:nth-child(even) > .ai-lab-carousel {
+    order: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .section.ai-lab-section {
+    --ai-lab-gutter: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .section.ai-lab-section {
+    padding-top: 48px;
+    padding-bottom: 56px;
+  }
+
+  .section.ai-lab-section .section-heading {
+    margin-bottom: 28px;
+  }
+
   .ai-lab-experiments {
-    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .ai-lab-experiment,
+  .ai-lab-experiment:nth-child(even) {
+    gap: 14px;
+  }
+
+  .ai-lab-experiment-header {
+    margin-bottom: 12px;
+  }
+
+  .ai-lab-experiment h3 {
+    font-size: 23px;
+  }
+
+  .ai-lab-experiment dl {
+    gap: 12px;
+  }
+
+  .ai-lab-experiment dd {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 320px) {
+  .section.ai-lab-section {
+    --ai-lab-gutter: 14px;
   }
 }
 

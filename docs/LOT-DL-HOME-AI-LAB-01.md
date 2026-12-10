@@ -1,0 +1,64 @@
+# LOT DL-HOME-AI-LAB-01 — rapport d'implémentation locale
+
+Date : 11/12/2026. Branche `feat/dl-home-ai-lab-01`, worktree `DigitalLab-ai-lab-editorial-01`, base `origin/main` `cf0b967`.
+Cahier d'exécution : `DigitalLab-Design-Lab/audits/homepage-2026-12-09/LOT-DL-HOME-AI-LAB-01.md`.
+Aucun push, aucune PR, aucun merge, aucun déploiement. Aucune action sur Cloudflare TEST ou FAILOVER en ligne (builds locaux `*.local` uniquement).
+
+## Fichiers modifiés
+
+| Fichier | Changement |
+| --- | --- |
+| `src/App.jsx` | Retrait de `/projects/lab/local-business-discovery-2.webp` (« Commercial Roofing Intelligence ») du carrousel Local Business Discovery ; retrait des classes de carte `premium-card premium-card-subtle gradient-border soft-hover` sur le `<li>` des expériences. Textes, ordre DOM, identifiants inchangés. |
+| `src/App.css` | Bloc du laboratoire réécrit : bande Ice Silver limitée à `.section.ai-lab-section`, lignes alternées (1,55 fr / 1 fr, gap 48 px), une colonne ≤ 900 px (visuel au-dessus), réglages mobile ≤ 600 px, gouttière par variable `--ai-lab-gutter`. `.ai-lab-intro`, `.ai-lab-kicker`, `.ai-lab-technologies`, `.ai-roadmap*` et `.showcase-media` inchangés. |
+| `src/components/AILabCarousel.css` | Scène 16:9 entière (`contain`), cadre sombre, barre de commandes sous l'image : 44 px (> 600 px), 52 px sur une ligne (361–600 px), 76 px avec la mention sur une seconde ligne (≤ 360 px). États hover/active/focus et mouvements réduits conservés. |
+| `scripts/check-ai-lab-ui.mjs` | Nouveau contrôle (12 scénarios). |
+| `package.json` | Script `check:ai-lab:ui`. |
+
+Non modifiés : `AILabCarousel.jsx`, `check-carousel-ui.mjs`, Hero et son, fichiers verrouillés de tarification. Le fichier image retiré reste présent dans `public/`.
+
+## Mesures (Chromium, densité 1, mouvements réduits)
+
+| Largeur | Hauteur section FR avant → après | EN avant → après | Image avant → après | Barre |
+| --- | --- | --- | --- | --- |
+| 1440 | 1 040 → **1 774** | 961 → 1 774 | 378×212 → **686×386** | 44 |
+| 1280 | 1 033 → 1 766 | 954 → 1 766 | 378×212 → 686×386 | 44 |
+| 960 | 984 → 1 477 | 906 → 1 477 | 289×161 → 523×294 | 44 |
+| 768 | 2 475 → 2 510 | 2 374 → 2 398 | 730×410 → 730×411 | 44 |
+| 390 | 2 078 → **2 097** | 1 930 → 1 945 | 352×197 → **390×219** | 52 |
+| 320 | 2 027 → 2 094 | 1 909 → 1 972 | 290×162 → 320×180 | 76 |
+
+Cibles du LOT : ≤ 1 850 px à 1440 ✔, ≤ 2 250 px à 390 ✔, image ≥ 670 px à 1440/1280 ✔, ≥ 500 px à 960 ✔, largeur utile à 768 ✔, bord à bord à 390/320 ✔. Image recouverte : 0 % (avant : 15–17 %). Contraste minimal des textes : 7,45:1, 0 échec AA. Aucun débordement horizontal, aucune erreur de page.
+
+## Tests
+
+| Contrôle | Résultat |
+| --- | --- |
+| `npx eslint .` | 13 erreurs, 3 avertissements — **identique à `origin/main`** (préexistants, hors périmètre) |
+| `npm test` | 121/121 |
+| `npm run build` (pré-rendu 14 routes) | OK |
+| `npm run check:release` | OK |
+| `npm run check:pricing:ui` | OK |
+| `npm run build:cloudflare -- TEST` / `FAILOVER` (local) | OK |
+| `node scripts/check-cloudflare-ui.mjs` | OK |
+| `node scripts/check-header-ui.mjs` | OK |
+| `npm run check:services:ui` | OK |
+| `npm run check:hero:sound` | OK |
+| `npm run check:ai-lab:ui` (nouveau) | **12/12** ; échoue volontairement sur `origin/main` (galeries 3/3/3) |
+| `node scripts/check-carousel-ui.mjs` | **Instable** : exécution 1 = 6/6 `dist` puis échec `cloudflare-TEST fr 1440` ; exécution 2 = échec `dist en 1440`. Message : « No 3750 ms carousel interval ». Comparaison avec `origin/main` interrompue (mémoire système insuffisante) : **non concluant, à refaire**. Script non modifié. |
+
+Contrôles complémentaires (non versionnés, `review.local/`) :
+- Clavier : 17 arrêts de tabulation dans la section (FR 1440, EN 390), contour de focus visible sur chacun ; Fin / Début / Entrée fonctionnels.
+- Portée CSS : les 61 règles mentionnant le laboratoire ne ciblent **aucun** élément hors de la section (FR/EN, 1440/390).
+- Textes : contenu de la section et de la section Projets identique avant/après aux 12 combinaisons langue × largeur.
+- Projets (captures) : identiques au pixel à 1440 EN, 1280, 960, 768 EN ; les autres écarts se limitent aux affiches vidéo à chargement différé (variables d'une capture à l'autre, y compris entre deux captures « après ») et à la dernière ligne de pixels (limite avec la nouvelle bande claire).
+
+## Écarts avec la maquette B optimisée
+- Local Business Discovery : 2 points au lieu de 3 (décision de retrait).
+- 390 px : 2 097 px au lieu de 2 164 px (section plus courte que la maquette, cible ≤ 2 250 px respectée).
+- ≤ 360 px (non maquetté) : mention sur une seconde ligne, barre de 76 px.
+- 960 px (non maquetté) : deux colonnes, image 523 px.
+- Points du carrousel : fond transparent dans la barre (la maquette conservait le fond sombre du bouton).
+
+## Limites
+- Chromium uniquement ; pas de test sur iPhone/Android réels ni lecteur d'écran réel (à faire sur la preview).
+- `check-carousel-ui` à requalifier (voir ci-dessus).

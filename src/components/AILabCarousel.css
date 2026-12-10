@@ -1,27 +1,46 @@
-.ai-lab-experiment.ai-lab-has-carousel { padding: 0; gap: 0; overflow: hidden; }
-.ai-lab-has-carousel .ai-lab-experiment-content { display: grid; gap: 22px; padding: 24px 22px 28px; }
-.ai-lab-has-carousel .ai-lab-experiment-header { align-items: flex-start; flex-direction: column; }
-.ai-lab-has-carousel dl { gap: 20px; }
-.ai-lab-carousel { position: relative; margin: 0; aspect-ratio: 16 / 9; background: #100b1d; border-bottom: 1px solid rgba(199, 168, 255, .16); isolation: isolate; overflow: hidden; }
-.ai-lab-carousel-slides, .ai-lab-carousel-slide { position: absolute; inset: 0; }
-.ai-lab-carousel-slide { opacity: 0; transition: opacity 350ms ease; pointer-events: none; }
+/* AI lab carousel (DL-HOME-AI-LAB-01): the whole illustration is shown (contain, 16:9 stage) and the
+   controls sit in a compact bar under it, so nothing covers the image. */
+.ai-lab-carousel { --ai-lab-bar: 44px; position: relative; margin: 0; padding-bottom: var(--ai-lab-bar); background: linear-gradient(180deg, #1a1236, #110a25); border: 1px solid rgba(13, 20, 38, .14); border-radius: 20px; box-shadow: 0 34px 80px rgba(22, 34, 66, .24), 0 8px 20px rgba(22, 34, 66, .1); isolation: isolate; overflow: hidden; }
+.ai-lab-carousel-slides { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #1a1236; border-bottom: 1px solid rgba(199, 168, 255, .18); }
+.ai-lab-carousel-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 350ms ease; pointer-events: none; }
 .ai-lab-carousel-slide.is-active { opacity: 1; }
 .ai-lab-carousel .ai-lab-carousel-slide img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-.ai-lab-carousel button { font: inherit; color: #fff; cursor: pointer; border: 1px solid #9b77c5; background: #20132ee8; }
+.ai-lab-carousel button { font: inherit; color: #fff; cursor: pointer; border: 1px solid rgba(199, 168, 255, .34); background: #251a47; }
 .ai-lab-carousel button:hover { background: #6535b5; }
 .ai-lab-carousel button:active { background: #8952df; transform: scale(.94); }
 .ai-lab-carousel button:focus-visible { outline: 3px solid #eadbff; outline-offset: -4px; }
-.ai-lab-carousel-arrow { position: absolute; z-index: 2; top: calc(50% - 22px); width: 44px; height: 44px; border-radius: 50%; font-size: 30px !important; line-height: 1; }
-.ai-lab-carousel-arrow.is-previous { left: 8px; }
-.ai-lab-carousel-arrow.is-next { right: 8px; }
-.ai-lab-carousel-dots { position: absolute; z-index: 2; bottom: 0; left: 50%; display: flex; transform: translateX(-50%); }
-.ai-lab-carousel-dots button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: #140b20e8; }
-.ai-lab-carousel-dots button:first-child { border-radius: 12px 0 0 0; }
-.ai-lab-carousel-dots button:last-child { border-radius: 0 12px 0 0; }
+.ai-lab-carousel-arrow,
+.ai-lab-carousel-pause { position: absolute; z-index: 2; bottom: 5px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 10px; line-height: 1; }
+.ai-lab-carousel-arrow { padding-bottom: 3px; font-size: 22px !important; }
+.ai-lab-carousel-arrow.is-previous { left: 10px; }
+.ai-lab-carousel-arrow.is-next { left: 50px; }
+.ai-lab-carousel-dots { position: absolute; z-index: 2; bottom: 6px; left: 96px; display: flex; }
+.ai-lab-carousel .ai-lab-carousel-dots button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; }
+.ai-lab-carousel .ai-lab-carousel-dots button:hover { background: rgba(101, 53, 181, .55); }
 .ai-lab-carousel-dots span { width: 7px; height: 7px; background: #ad93c9; border-radius: 50%; }
 .ai-lab-carousel-dots [aria-current="true"] span { background: #fff; box-shadow: 0 0 0 3px #8c55ce; }
-.ai-lab-carousel-pause { position: absolute; z-index: 2; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 10px; }
+.ai-lab-carousel-pause { right: 10px; font-size: 13px; }
 .ai-lab-carousel-pause:disabled { cursor: default; opacity: .7; }
-.ai-lab-carousel figcaption { position: absolute; z-index: 2; top: 8px; bottom: auto; left: 8px; max-width: calc(100% - 64px); padding: 5px 9px; color: #e4d5ff; background: #191022; border: 1px solid #634580; border-radius: 6px; font-size: 10px; line-height: 1.4; }
+.ai-lab-carousel figcaption { position: absolute; z-index: 2; right: 56px; bottom: 14px; margin: 0; padding: 0; color: #d9ccff; font-size: 11.5px; line-height: 1.4; letter-spacing: .04em; white-space: nowrap; pointer-events: none; }
 .ai-lab-carousel[data-reduced-motion="true"] .ai-lab-carousel-slide { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ai-lab-carousel-slide { transition: none; } }
+
+/* Mobile: full-bleed visual and a one-line 52 px bar; the caption wraps on two short lines. */
+@media (max-width: 600px) {
+  .ai-lab-carousel { --ai-lab-bar: 52px; margin-inline: calc(-1 * var(--ai-lab-gutter, 18px)); border-inline: 0; border-radius: 0; }
+  .ai-lab-carousel-arrow,
+  .ai-lab-carousel-pause { bottom: 4px; width: 44px; height: 44px; }
+  .ai-lab-carousel-arrow { font-size: 26px !important; }
+  .ai-lab-carousel-arrow.is-next { left: 58px; }
+  .ai-lab-carousel-dots { bottom: 10px; left: 108px; }
+  .ai-lab-carousel figcaption { right: 62px; bottom: 11px; width: 92px; font-size: 10.5px; line-height: 1.3; text-align: right; white-space: normal; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+}
+
+/* Very small screens: the caption moves to its own line under the controls. */
+@media (max-width: 360px) {
+  .ai-lab-carousel { --ai-lab-bar: 76px; }
+  .ai-lab-carousel-arrow,
+  .ai-lab-carousel-pause { bottom: 28px; }
+  .ai-lab-carousel-dots { bottom: 34px; }
+  .ai-lab-carousel figcaption { right: auto; left: 12px; bottom: 7px; width: auto; text-align: left; white-space: nowrap; }
+}
