@@ -167,6 +167,57 @@ Détail des deux instabilités préexistantes :
   - `check-cloudflare-ui` décode et lit les vidéos.
 - **À faire :** relancer ces trois contrôles dans un environnement où ils passent sur `main`.
 
+## 5 bis. Critères d'acceptation (§ 6 du cahier)
+
+Légende :
+- **Atteint** : vérifié par mesure ou par contrôle automatique.
+- **Atteint (partiel)** : vérifié, avec une limite indiquée.
+- **Non concluant** : la preuve n'a pas pu être obtenue dans cet environnement.
+
+| # | Critère | Résultat | Preuve |
+|---|---|---|---|
+| 1 | Palette sombre et sections sombres inchangées | Atteint | Isolation : les différences de la homepage se limitent à la FAQ et au carrousel |
+| 2 | G2 sur Articles, Projets et Services (survol, focus interne, ouvert) | Atteint | `check:home-glow:ui` à 6 largeurs, FR et EN ; planches 30 à 32 et 38 |
+| 3 | Cartes au repos identiques à `main` | Atteint | Empreinte de la homepage : aucune différence hors FAQ et carrousel. Le `::after` des Services n'existe pas au repos |
+| 4 | Halo non rogné, section ±1 px, flèches et pagination fonctionnelles | Atteint | Halo : luminosité de 59 à 108 au-dessus de la carte à 1440 px ; écart de hauteur de 0 px à 6 largeurs ; clics vérifiés |
+| 5 | Étiquettes Articles ≥ 4,5:1 | Atteint | 5,95 à 6,24:1 |
+| 6 | Textes des cartes ≥ AA, D2 seul toléré | Atteint | Minimum 5,76:1 ; D2 entre 3,22 et 3,56:1, dans la plage de `main` |
+| 7 | Focus des Services visible, ≥ 3:1 | Atteint | 3,23 à 3,29:1 |
+| 8 | FAQ claire conforme au § 3.6, en FR et EN | Atteint | Styles calculés, échantillons de la bande, planche 34 |
+| 9 | FAQ : bordures, icônes et anneau ≥ 3:1 ; textes ≥ 4,5:1 | Atteint | Minimum 4,01:1 pour les éléments non textuels et 8,35:1 pour les textes |
+| 10 | Laboratoire, Méthode et autres sections inchangés | Atteint | Empreinte et hauteurs |
+| 11 | Hero, son, tarifs et estimateur inchangés | Atteint | `check-hero-ui`, `check:hero:sound` et `check:pricing:ui` passent ; fichiers non modifiés |
+| 12 | Effets existants conservés | Atteint | Isolation : aperçu vidéo, icône des Services et `::before` identiques à `main` ; soulèvements mesurés sur `main` |
+| 13 | `prefers-reduced-motion` respecté ; focus sans mouvement | Atteint | 0 px, aucune animation, durées ≤ 0,01 ms ; planche 37 |
+| 14 | Commandes du carrousel non modifiées | Atteint | Aucune différence de style sur les commandes |
+| 15 | Audit des textes : D1 seul | Atteint | 6 largeurs, FR et EN |
+| 16 | Parcours clavier complet, focus visible, ordre inchangé | Atteint | 129 à 151 arrêts, ordre identique à `main` |
+| 17 | Aucun débordement, aucune erreur de page, hauteurs ±1 px | Atteint | 0 débordement, 0 erreur, 0 px d'écart |
+| 18 | Textes, liens et médias identiques à `main` | Atteint | Comparaison de l'isolation |
+| 19 | Autres routes identiques ; `.home-page` sur la homepage seulement ; navigation SPA sans résidu | Atteint (partiel) | 12 routes « Identique » à 1440 et 390 px. Une instabilité préexistante sur `main` (Social Media à 1440 px) n'est pas une différence de la branche |
+| 20 | Bloc unique, aucune règle modifiée, `:has()` dans `@supports`, ≤ 8 `--glow-*`, aucun `!important` | Atteint | Revue du diff : 3 `--glow-*`, 0 `!important` |
+| 21 | Fichiers modifiés limités au § 2 | Atteint | `git diff --stat c42adfa` |
+| 22 | Tous les tests du § 5.5 passent | **Non concluant** pour 3 contrôles | `check-header-ui`, `check-video-ui` et `check-carousel-ui` dépassent leur délai, à l'identique sur `main` |
+| 23 | `check:home-glow:ui` échoue sur `main` et passe sur la branche | Atteint | Échec sur `main` (`main.home-page missing`), 16/16 sur la branche |
+| 24 | Rendu conforme aux maquettes, écarts listés | Atteint | Planche 38 ; écarts au § 6 |
+
+### Captures de review (§ 7 du cahier)
+
+**Réalisées :**
+- **173 captures :**
+  - cartes : 3 types, tous les états, avant / après, à 1440, 768 et 390 px, FR et EN ;
+  - carrousel : 1440, 960, 390 et 320 px ;
+  - FAQ : 1440 et 390 px, FR et EN ;
+  - transitions et pages complètes : 1440 et 390 px, FR ;
+  - mouvement réduit : 1440 px.
+- **Planches 30 à 39.**
+- **Routes hors homepage :** captures masquées et miniatures.
+
+**Non réalisées :**
+- **Schéma annoté du rythme :** la planche 36 juxtapose les pages complètes, sans schéma des plages.
+- **Ratios des cartes « avant » à 768 px :** non mesurés.
+- **Ratios des cartes « avant » à 1440 et 390 px :** ils sont repris des mesures de la maquette, faites sur le build de la PR #31.
+
 ## 6. Écarts par rapport aux maquettes et au cahier
 
 1. **Anneau de focus des Services de 3 px au lieu de 2 px.** C'était prévu par le cahier, avec la même couleur. Il mesure 3,23 à 3,29:1.
