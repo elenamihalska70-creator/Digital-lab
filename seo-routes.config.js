@@ -1,3 +1,5 @@
+import { articlePath, publishedBlogArticles } from "./src/content/blog.js";
+
 // Single source of truth for the known, indexable public SEO routes (non-root).
 // Consumed by:
 // - vite.config.js (vite-plugin-sitemap)
@@ -10,6 +12,8 @@
 // so far — do not add other /en/... paths here until they actually exist.
 export const seoRoutes = [
   "/en",
+  "/blog",
+  ...publishedBlogArticles.map(articlePath),
   "/audit-site-web",
   "/projects/microassist",
   "/projects/socle-local",
