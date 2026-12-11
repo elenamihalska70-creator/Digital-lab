@@ -13,7 +13,7 @@ export const dlSeo001 = {
   language: "fr",
   // Fixed publication day in Europe/Paris, approved for this production release.
   // Preserve this date on later builds; never derive it from the build clock.
-  publishedAt: "2026-12-10",
+  publishedAt: "2026-12-11",
   status: "published",
   introduction: approvedContent.introduction,
   sections: approvedContent.sections,

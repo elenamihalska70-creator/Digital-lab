@@ -14,7 +14,7 @@ const expected = normalize(source.slice(source.search(/^# /m)));
 const draft = { ...article, status: "draft", publishedAt: null };
 const published = (publishedAt) => ({ ...article, status: "published", publishedAt });
 assert.deepEqual(selectBlogArticles([draft, { ...article, sections: [] }]), []);
-assert.deepEqual(selectBlogArticles([published("2026-01-01"), published("2026-03-01"), published("2099-01-01")], new Date("2026-12-10")).map((item) => item.publishedAt), ["2026-03-01", "2026-01-01"]);
+assert.deepEqual(selectBlogArticles([published("2026-01-01"), published("2026-03-01"), published("2099-01-01")], new Date("2026-12-11")).map((item) => item.publishedAt), ["2026-03-01", "2026-01-01"]);
 
 const origin = "http://127.0.0.1:4378";
 const server = await preview({ preview: { host: "127.0.0.1", port: 4378, strictPort: true } });
@@ -51,7 +51,7 @@ try {
     assert.equal(await page.locator("main time").count(), article.publishedAt ? 1 : 0);
     if (article.publishedAt) {
       assert.equal(await page.locator("main time").getAttribute("datetime"), article.publishedAt);
-      assert.equal(await page.locator("main time").innerText(), "10 décembre 2026");
+      assert.equal(await page.locator("main time").innerText(), "11 décembre 2026");
       assert.equal(await page.locator("main .blog-publication-status").count(), 0);
     }
     const structured = JSON.parse(await page.locator("#blog-article-structured-data").textContent())["@graph"];
