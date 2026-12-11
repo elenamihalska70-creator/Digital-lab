@@ -19,7 +19,7 @@ const PAGES = [
   { lang: "en", path: "/en/", section: "#en-ai-lab", caption: "Concept illustrations", statuses: ["Prototype in validation", "MVP, partly manual", "Internal prototype"] },
 ];
 const VIEWPORTS = [[1440, 900], [1280, 800], [960, 900], [768, 1024], [390, 844], [320, 640]];
-const MAX_HEIGHT = { 1440: 1850, 390: 2250 };
+const MAX_HEIGHT = { 1440: 1550, 390: 2250 };
 
 const server = await createServer({ server: { host: "127.0.0.1", port: 4332, strictPort: true }, logLevel: "error" });
 await server.listen();
@@ -105,8 +105,11 @@ try {
             assert.ok(item.figure.bottom <= item.content.top + 1, `${at}: visual above text`);
           }
           // Image size and ratio, whole illustration, no filter.
-          const minWidth = width >= 1280 ? 670 : width > 900 ? 500 : width > 600 ? m.inner - 2 : width - 1;
+          // Desktop: validated ~533 px at 1440/1280 (visual close to 50/50 with the text), never full width.
+          const minWidth = width >= 1280 ? 520 : width > 900 ? 400 : width > 600 ? m.inner - 2 : width - 1;
           assert.ok(item.stage.width >= minWidth, `${at}: image width ${Math.round(item.stage.width)} < ${Math.round(minWidth)}`);
+          if (width >= 1280) assert.ok(item.stage.width <= 545, `${at}: image width ${Math.round(item.stage.width)} > 545`);
+          if (width > 900) assert.ok(item.content.width >= item.stage.width, `${at}: text column narrower than the visual`);
           assert.ok(Math.abs(item.stage.height - item.stage.width * 9 / 16) <= 1.5, `${at}: 16:9 stage`);
           assert.equal(item.fit, "contain", `${at}: object-fit contain`);
           assert.equal(item.filter, "none", `${at}: no filter`);

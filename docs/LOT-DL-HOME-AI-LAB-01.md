@@ -75,3 +75,22 @@ Contrôles complémentaires (non versionnés, `review.local/`) :
 - Signature identique dans les deux builds : au moment de l'échec, **aucun** carrousel de la page n'a d'intervalle actif (y compris ceux qui sont visibles et jamais touchés), l'espion `setInterval` du test est bien installé, les notifications de visibilité (IntersectionObserver) sont les mêmes que dans les exécutions réussies, la souris n'est pas sur le carrousel et le focus est sorti ; le carrousel n'avance pas non plus après 3 750 ms d'horloge simulée.
 - Conclusion : défaut **préexistant** du dispositif de test (interaction entre l'horloge simulée de Playwright, `page.clock`, et le démarrage de l'autoplay React lorsque plusieurs carrousels sont visibles à 1440 px) ; il concerne les carrousels du Laboratoire IA mais ne dépend pas de la nouvelle mise en page. Cause racine exacte non isolée (diagnostic volontairement léger). Ni le test, ni les durées, ni les animations n'ont été modifiés.
 - Recommandation hors périmètre : LOT séparé pour fiabiliser `check-carousel-ui` (piste : installer l'horloge simulée après le premier rendu, ou attendre explicitement le démarrage de l'autoplay ; une simple attente réelle de 300 ms ne suffit pas).
+
+## Ajustement de hiérarchie (validé le 11/12/2026 après revue de la Preview)
+
+Les visuels à 686 px prenaient le pas sur les réalisations de la section Projets. Ajustement limité aux styles du laboratoire (`src/App.css`) :
+- desktop (> 900 px) : colonnes `0,92fr / 1fr`, écart 64 px (40 px de 901 à 1180 px), alternance conservée ;
+- espacement entre projets 48 → 36 px (mobile 40 → 32 px), marge sous le titre de section 40 → 32 px ;
+- titres des projets 28 → 24 px ;
+- palette, images entières, barre du carrousel et largeur des visuels sur mobile inchangées.
+
+| Largeur | Section FR (PR initiale → ajustée) | Visuel | Colonne texte |
+| --- | --- | --- | --- |
+| 1440 | 1 774 → **1 483** | 686 → **533 × 300** | 444 → 581 |
+| 1280 | 1 766 → 1 476 | 686 → 533 | 444 → 581 |
+| 960 | 1 477 → 1 264 | 523 → 416 | 339 → 454 |
+| 768 | 2 510 → 2 467 | 730 (inchangé) | — |
+| 390 | 2 097 → 2 084 | 390 (inchangé) | — |
+| 320 | 2 094 → 2 081 | 320 (inchangé) | — |
+
+`check-ai-lab-ui` : image 520–545 px à 1440/1280, ≥ 400 px à 960, colonne texte ≥ visuel au-dessus de 900 px, section ≤ 1 550 px à 1440 ; autres vérifications inchangées. Résultat 12/12. Portée CSS : 62 règles, 0 élément ciblé hors de la section ; textes Projets et laboratoire identiques à `main` (12/12).

@@ -1263,7 +1263,7 @@
 
 .section.ai-lab-section .section-heading {
   max-width: 980px;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .section.ai-lab-section .section-heading span {
@@ -1285,22 +1285,23 @@
 .ai-lab-experiments {
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 36px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Desktop: visual and text close to 50/50 (visual ~533 px at 1440) so the realised projects above keep the lead. */
 .ai-lab-experiment {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
   align-items: center;
-  gap: 48px;
+  gap: 64px;
 }
 
 /* Even rows: text left, visual right (visual order only; DOM order stays visual → text). */
 .ai-lab-experiment:nth-child(even) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
 }
 
 .ai-lab-experiment:nth-child(even) > .ai-lab-carousel {
@@ -1319,9 +1320,9 @@
 .ai-lab-experiment h3 {
   margin: 0;
   color: #0d1426;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .ai-lab-status {
@@ -1365,6 +1366,12 @@
   line-height: 1.65;
 }
 
+@media (min-width: 901px) and (max-width: 1180px) {
+  .ai-lab-experiment {
+    gap: 40px;
+  }
+}
+
 /* Tablet and mobile: one column, visual above its description. */
 @media (max-width: 900px) {
   .section.ai-lab-section {
@@ -1399,7 +1406,7 @@
   }
 
   .ai-lab-experiments {
-    gap: 40px;
+    gap: 32px;
   }
 
   .ai-lab-experiment,
