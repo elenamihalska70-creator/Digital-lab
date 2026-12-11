@@ -4250,7 +4250,7 @@ function PortfolioShowcaseCard({ card, isEnglish = false, revealDelay }) {
 const aiLabExperiments = [
   {
     name: "Local Business Discovery",
-    images: ["/projects/lab/local-business-discovery-1.webp", "/projects/lab/local-business-discovery-2.webp", "/projects/lab/local-business-discovery-3.webp"],
+    images: ["/projects/lab/local-business-discovery-1.webp", "/projects/lab/local-business-discovery-3.webp"],
     fr: {
       status: "Prototype en validation",
       problem:
@@ -4320,7 +4320,7 @@ function AILabSection({ isEnglish = false }) {
             const copy = isEnglish ? experiment.en : experiment.fr;
 
             return (
-              <li className="ai-lab-experiment ai-lab-has-carousel premium-card premium-card-subtle gradient-border soft-hover" key={experiment.name}>
+              <li className="ai-lab-experiment ai-lab-has-carousel" key={experiment.name}>
                 <AILabCarousel images={experiment.images} name={experiment.name} isEnglish={isEnglish} />
                 <div className="ai-lab-experiment-content">
                   <div className="ai-lab-experiment-header">
