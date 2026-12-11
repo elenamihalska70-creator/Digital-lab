@@ -13536,3 +13536,230 @@ video[data-hover-preview] {
     padding: 12px 10px;
   }
 }
+
+/* Homepage — Cinematic Glow G2 + FAQ claire (LOT DL-HOME-GLOW-G2-01)
+   Scoped to main.home-page (homepage FR / EN only). No existing rule is changed.
+   - G2 on Articles, Projects and Services cards: hover, keyboard focus inside the card and (Services) open.
+     Section-level selectors reach (0,4,0) so they win over `.soft-hover.reveal-on-scroll.is-visible:hover`
+     by source order, with no importance flag. No transform is declared here: the existing lifts and the
+     prefers-reduced-motion rules stay in charge of movement; keyboard focus never moves a card.
+   - :has() rules live in their own @supports block (never in a mixed selector list).
+   - FAQ uses exactly the AI lab light band delivered by PR #31. */
+.home-page {
+  --glow-light:
+    radial-gradient(90% 70% at 8% -12%, rgba(199, 168, 255, 0.2), transparent 55%),
+    radial-gradient(70% 60% at 100% 112%, rgba(76, 40, 200, 0.24), transparent 60%),
+    linear-gradient(145deg, rgba(155, 109, 255, 0.12), rgba(255, 255, 255, 0.03));
+  --glow-shadow:
+    0 44px 90px -26px rgba(0, 0, 0, 0.74),
+    0 30px 110px rgba(91, 44, 230, 0.32),
+    0 0 0 1px rgba(186, 150, 255, 0.3),
+    0 0 64px rgba(140, 92, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -40px 60px -34px rgba(40, 10, 90, 0.5);
+  --glow-rim: linear-gradient(128deg, rgba(255, 255, 255, 0.5), rgba(214, 190, 255, 0.3) 20%, transparent 44%, transparent 70%, rgba(140, 92, 255, 0.42));
+}
+
+/* Articles carousel: room for the halo where it is a horizontal scroller (overflow-y hidden, padding 4px / 16px),
+   compensated so the layout does not move. At 768 px and below the existing rules stack the cards with
+   overflow: visible and no padding, so nothing is clipped there and the carousel is left as it is. */
+@media (min-width: 769px) {
+  .home-page .articles-carousel {
+    padding-top: 30px;
+    padding-bottom: 46px;
+    margin-top: -26px;
+    margin-bottom: -30px;
+  }
+}
+
+/* G2 — hover */
+.home-page .articles-section .article-card:hover {
+  border-color: rgba(220, 198, 255, 0.66);
+  background: var(--glow-light), rgba(9, 5, 18, 0.86);
+  box-shadow: var(--glow-shadow);
+}
+
+.home-page .projects-section .project-card:hover {
+  border-color: rgba(220, 198, 255, 0.72);
+  background: var(--glow-light), rgba(9, 5, 18, 0.88);
+  box-shadow: var(--glow-shadow);
+}
+
+.home-page .services-section .service-accordion-card:hover,
+.home-page .services-section .service-accordion-card[open] {
+  border-color: rgba(220, 198, 255, 0.68);
+  background: var(--glow-light), rgba(9, 5, 18, 0.88);
+  box-shadow: var(--glow-shadow);
+}
+
+.home-page .articles-section .article-card:hover::after,
+.home-page .projects-section .project-card:hover::after {
+  opacity: 1;
+  background: var(--glow-rim);
+}
+
+/* Services cards have no ::after today: the rim is created in the G2 states only (none at rest). */
+.home-page .services-section .service-accordion-card:hover::after,
+.home-page .services-section .service-accordion-card[open]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1;
+  background: var(--glow-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 300ms ease;
+}
+
+/* Article tags: lifted where the G2 light sits behind them (rest colour unchanged). */
+.home-page .articles-section .article-card:hover .article-tags span {
+  color: rgba(244, 240, 255, 0.92);
+}
+
+/* Services: visible keyboard focus (it is not visible today). */
+.home-page .services-section .service-accordion-card summary:focus-visible {
+  outline: 3px solid #f4eeff;
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+
+/* G2 — keyboard focus inside a card: same light as hover, no movement. */
+@supports selector(:has(*)) {
+  .home-page .articles-section .article-card:has(:focus-visible) {
+    border-color: rgba(220, 198, 255, 0.66);
+    background: var(--glow-light), rgba(9, 5, 18, 0.86);
+    box-shadow: var(--glow-shadow);
+  }
+
+  .home-page .projects-section .project-card:has(:focus-visible) {
+    border-color: rgba(220, 198, 255, 0.72);
+    background: var(--glow-light), rgba(9, 5, 18, 0.88);
+    box-shadow: var(--glow-shadow);
+  }
+
+  .home-page .services-section .service-accordion-card:has(:focus-visible) {
+    border-color: rgba(220, 198, 255, 0.68);
+    background: var(--glow-light), rgba(9, 5, 18, 0.88);
+    box-shadow: var(--glow-shadow);
+  }
+
+  .home-page .articles-section .article-card:has(:focus-visible)::before,
+  .home-page .services-section .service-accordion-card:has(:focus-visible)::before {
+    opacity: 1;
+  }
+
+  .home-page .articles-section .article-card:has(:focus-visible)::after,
+  .home-page .projects-section .project-card:has(:focus-visible)::after {
+    opacity: 1;
+    background: var(--glow-rim);
+  }
+
+  .home-page .services-section .service-accordion-card:has(:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 1;
+    background: var(--glow-rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    transition: opacity 300ms ease;
+  }
+
+  .home-page .articles-section .article-card:has(:focus-visible) .article-tags span {
+    color: rgba(244, 240, 255, 0.92);
+  }
+}
+
+/* FAQ — same light band as the AI lab (PR #31). */
+.home-page .faq-section {
+  background:
+    radial-gradient(50% 60% at 0% 0%, rgba(124, 77, 255, 0.07), transparent 70%),
+    radial-gradient(40% 50% at 100% 100%, rgba(120, 160, 230, 0.1), transparent 70%),
+    linear-gradient(180deg, #f6f8fc 0%, #e8eef5 100%);
+}
+
+.home-page .faq-section .section-heading span {
+  color: #5428d6;
+}
+
+.home-page .faq-section .section-heading h2 {
+  color: #0d1426;
+  -webkit-text-fill-color: #0d1426;
+  background: none;
+  text-shadow: none;
+}
+
+.home-page .faq-section .section-heading p {
+  color: #2b3347;
+}
+
+.home-page .faq-section .faq-item {
+  border: 1px solid #6e7a9b;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(22, 34, 66, 0.07);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.home-page .faq-section .faq-item::before {
+  content: none;
+}
+
+.home-page .faq-section .faq-item summary {
+  color: #0d1426;
+}
+
+.home-page .faq-section .faq-item summary::after {
+  border: 1.5px solid #5428d6;
+  color: #5428d6;
+  background: #f1ebff;
+  box-shadow: none;
+}
+
+.home-page .faq-section .faq-item:hover {
+  border-color: #5428d6;
+  background: #f7f4ff;
+  box-shadow: 0 16px 34px rgba(84, 40, 214, 0.14);
+}
+
+.home-page .faq-section .faq-item:hover summary {
+  color: #4a22c4;
+}
+
+.home-page .faq-section .faq-item:hover summary::after {
+  border-color: #5428d6;
+  box-shadow: none;
+}
+
+.home-page .faq-section .faq-item[open] {
+  border: 2px solid #5428d6;
+  background: #ffffff;
+}
+
+.home-page .faq-section .faq-item[open] summary::after {
+  border-color: #5428d6;
+  color: #ffffff;
+  background: #5428d6;
+  box-shadow: none;
+}
+
+.home-page .faq-section .faq-item p {
+  color: #2b3347;
+}
+
+.home-page .faq-section .faq-item summary:focus-visible {
+  outline: 3px solid #5428d6;
+  outline-offset: -3px;
+  border-radius: 24px;
+}
