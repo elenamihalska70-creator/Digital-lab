@@ -1,0 +1,33 @@
+.blog-page .blog-breadcrumbs {
+  margin-bottom: 2rem;
+  color: #d3c8e5;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.blog-entries { max-width: 860px; }
+.blog-entry { padding: 1.6rem 0 2rem; border-top: 1px solid rgba(199, 168, 255, 0.24); }
+.blog-entry h3 { margin: 0.5rem 0 0.8rem; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.35; }
+.blog-entry h3 a { color: #fff; text-decoration: none; }
+.blog-entry p { max-width: 65ch; color: #d3c8e5; line-height: 1.8; }
+.blog-topics { color: #c7a8ff; font-size: 0.9rem; }
+.blog-reading { max-width: 740px; color: #e2dcea; font-size: 1.06rem; line-height: 1.85; }
+.blog-reading h2 { margin: 2.5rem 0 1rem; color: #fff; font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.35; }
+.blog-reading li { margin-bottom: 0.7rem; }
+.blog-reading section { scroll-margin-top: 130px; }
+.blog-reading h3 { margin: 1.8rem 0 0.8rem; color: #fff; font-size: 1.2rem; line-height: 1.5; }
+.blog-reading { overflow-wrap: anywhere; min-width: 0; }
+.blog-table-scroll { max-width: 100%; overflow-x: auto; margin: 1.5rem 0; }
+.blog-table-scroll:focus-visible { outline: 2px solid #d5bdff; outline-offset: 3px; }
+.blog-table-scroll table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.blog-table-scroll th, .blog-table-scroll td { border: 1px solid #76658d; padding: 0.75rem; text-align: left; vertical-align: top; }
+.blog-table-scroll th { color: #fff; background: rgba(199, 168, 255, 0.12); }
+.blog-summary, .blog-related { padding: 1.4rem clamp(1rem, 4vw, 2rem); background: rgba(199, 168, 255, 0.06); border-left: 3px solid #9b6dff; margin-bottom: 2rem; }
+.blog-summary h2, .blog-related h2 { margin-top: 0; }
+.blog-page a:not(.btn), .blog-read-link { color: #d5bdff; text-underline-offset: 0.25em; }
+.blog-page a:hover, .blog-read-link:hover { text-decoration: underline; }
+.blog-page a:focus-visible, .blog-entry a:focus-visible { outline: 2px solid #d5bdff; outline-offset: 5px; }
+.chatbot-personalization > p { max-width: 78ch; }
+.chatbot-personalization h3 { margin-top: 2rem; }
+.chatbot-personalization .btn { margin-top: 1rem; }

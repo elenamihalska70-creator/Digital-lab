@@ -31,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { preview } from "vite";
 import { seoRoutes } from "../seo-routes.config.js";
+import { articlePath, editorialPreviewArticles } from "../src/content/blog.js";
 import { cloudflareBuild } from "../cloudflare-build.config.js";
 import { releaseIdentity } from "./release-identity.mjs";
 
@@ -75,7 +76,8 @@ const BLOCKED_HOST_PATTERNS = [
   /\.supabase\.co$/,
 ];
 
-const routesToPrerender = ["/", ...seoRoutes];
+// Previews need their own noindex HTML response, but never a sitemap entry.
+const routesToPrerender = ["/", ...seoRoutes, ...editorialPreviewArticles.map(articlePath)];
 const retiredRoutes = ["/login", "/dashboard", "/espace-client", "/admin", "/signup", "/sign-up", "/register"];
 const routesToWrite = standby ? [...routesToPrerender, ...retiredRoutes] : routesToPrerender;
 
@@ -224,6 +226,10 @@ async function main() {
       }
       if (rootChildCount === 0) {
         routeFailures.push("body has no rendered content (#root is empty)");
+      }
+      if (editorialPreviewArticles.some((article) => articlePath(article) === route) &&
+          !/<meta\s+name="robots"\s+content="noindex, nofollow"/i.test(html)) {
+        routeFailures.push("editorial preview must be noindex in the initial HTML");
       }
 
       results.push({ route, title, canonical, rootChildCount, ok: routeFailures.length === 0 });

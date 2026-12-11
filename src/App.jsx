@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
+import { ChatbotPersonalization } from "./components/ChatbotPersonalization";
+import { BlogPage, BlogArticlePage, BlogPreview, RelatedBlogArticles } from "./components/BlogPages";
+import { articlePath, blogMetadata, getBlogArticle, isPublishedArticle } from "./content/blog.js";
 import { AILabCarousel } from "./components/AILabCarousel";
 import { HeroGlassVisual } from "./components/HeroGlassVisual";
 import { RequestConversation } from "./components/RequestConversation";
@@ -339,7 +342,7 @@ const navLinks = [
   { label: "Projets", href: "/#projets" },
   { label: "Méthode", href: "/#method" },
   { label: "À propos", href: "/#about" },
-  { label: "Blog", href: "/#blog" },
+  { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/#faq" },
   { label: "Contact", href: "/#contact" },
 ];
@@ -528,32 +531,6 @@ const proofWorkflow = [
   { icon: "+", title: "Évolution", text: "Ajouter SEO, automatisation ou nouvelles pages." },
 ];
 
-const articles = [
-  {
-    title: "Comment savoir si votre site a besoin d’une refonte ?",
-    description: "Les signes qui montrent qu’un site devient difficile à utiliser, lent ou peu efficace.",
-    tags: ["SEO", "UX", "Site web"],
-    link: "#contact",
-  },
-  {
-    title: "3 signes que votre site fait perdre des clients",
-    description: "Navigation confuse, lenteur, manque de clarté : des détails qui peuvent bloquer les demandes.",
-    tags: ["Conversion", "Performance", "UX"],
-    link: "#contact",
-  },
-  {
-    title: "Automatiser sans compliquer son activité",
-    description: "Des automatisations simples pour gagner du temps sans transformer toute votre organisation.",
-    tags: ["Automatisation", "PME", "Flux de travail"],
-    link: "#contact",
-  },
-  {
-    title: "Faut-il créer un MVP avant un vrai projet ?",
-    description: "Pourquoi commencer petit peut aider à tester une idée avant d’investir davantage.",
-    tags: ["MVP", "Prototype", "Stratégie"],
-    link: "#contact",
-  },
-];
 
 const footerExpertise = ["IA", "Automatisation", "WordPress", "SEO", "UX/UI", "Développement Web"];
 
@@ -613,6 +590,10 @@ const auditEvents = {
 const englishHomePath = "/en";
 
 const pageMetadata = {
+  "/blog": {
+    ...blogMetadata,
+    canonical: siteUrl + "/blog",
+  },
   "/": {
     title: "Digital Lab — Solutions digitales pour petites structures",
     description:
@@ -1327,7 +1308,41 @@ const applyPageMetadata = (pathname) => {
       }
     : null;
 
-  const metadata = pageMetadata[pathname] ?? projectMetadata ?? servicePageMetadata ?? pageMetadata["/"];
+  const blogArticle = getBlogArticle(pathname);
+  const articleMetadata = blogArticle ? {
+    title: blogArticle.metaTitle,
+    description: blogArticle.description,
+    canonical: siteUrl + articlePath(blogArticle),
+  } : null;
+  const metadata = pageMetadata[pathname] ?? projectMetadata ?? servicePageMetadata ?? articleMetadata ?? pageMetadata["/"];
+  setMetaContent('meta[property="og:type"]', blogArticle ? "article" : "website");
+  if (blogArticle) {
+    setJsonLd("blog-article-structured-data", {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BlogPosting",
+          headline: blogArticle.title,
+          description: blogArticle.description,
+          inLanguage: blogArticle.language,
+          articleSection: blogArticle.tags[0],
+          mainEntityOfPage: metadata.canonical,
+          author: { "@type": "Organization", name: blogArticle.author, url: siteUrl },
+          ...(blogArticle.publishedAt ? { datePublished: blogArticle.publishedAt } : {}),
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Accueil", item: siteUrl + "/" },
+            { "@type": "ListItem", position: 2, name: "Blog", item: siteUrl + "/blog" },
+            { "@type": "ListItem", position: 3, name: blogArticle.title, item: metadata.canonical },
+          ],
+        },
+      ],
+    });
+  } else {
+    removeJsonLd("blog-article-structured-data");
+  }
 
   document.documentElement.lang = pathname === englishHomePath ? "en" : "fr";
   document.title = metadata.title;
@@ -1345,7 +1360,7 @@ const applyPageMetadata = (pathname) => {
   const isPrivatePath = isPortalPath(pathname) || pathname === "/design-system";
   setMetaContent(
     'meta[name="robots"]',
-    isPrivatePath || isUnknownProjectPath || isUnknownServicePath ? "noindex, nofollow" : "index, follow",
+    isPrivatePath || isUnknownProjectPath || isUnknownServicePath || (pathname.startsWith("/blog/") && !isPublishedArticle(blogArticle)) ? "noindex, nofollow" : "index, follow",
   );
 
   if (pathname === auditLandingPath) {
@@ -1979,178 +1994,6 @@ function ProjectModal({ project, onClose, isEnglish = false }) {
         </div>
       </section>
     </div>
-  );
-}
-
-function ArticleSoonModal({ article, onClose, isEnglish = false }) {
-  const closeButtonRef = useRef(null);
-
-  useEffect(() => {
-    if (!article) {
-      return undefined;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-    window.setTimeout(() => closeButtonRef.current?.focus(), 0);
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [article, onClose]);
-
-  if (!article) {
-    return null;
-  }
-
-  return (
-    <div className="article-modal-overlay" onMouseDown={onClose}>
-      <section
-        className="article-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="article-modal-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <button
-          className="article-modal-close"
-          type="button"
-          aria-label={isEnglish ? "Close the window" : "Fermer la fenêtre"}
-          onClick={onClose}
-          ref={closeButtonRef}
-        >
-          ×
-        </button>
-        <span>{isEnglish ? "Practical tip" : "Conseil pratique"}</span>
-        <h2 id="article-modal-title">{isEnglish ? "Article coming soon" : "Article bientôt disponible"}</h2>
-        <p>
-          {isEnglish
-            ? "Full articles will be added progressively. Feel free to contact me already if you have a question on this topic."
-            : "Les articles complets seront ajoutés progressivement. Vous pouvez déjà me contacter si vous avez une question sur ce sujet."}
-        </p>
-        <small>{article.title}</small>
-        <a className="btn btn-primary" href={isEnglish ? "#en-contact" : "#contact"} onClick={onClose}>
-          {isEnglish ? "Ask me a question" : "Me poser une question"}
-        </a>
-      </section>
-    </div>
-  );
-}
-
-function BlogCarousel({ isEnglish = false }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedArticle, setSelectedArticle] = useState(null);
-  const trackRef = useRef(null);
-  const displayedArticles = isEnglish ? englishArticles : articles;
-
-  const scrollToArticle = (index) => {
-    const track = trackRef.current;
-
-    if (!track) {
-      return;
-    }
-
-    const card = track.children[index];
-
-    if (card) {
-      card.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-      setActiveIndex(index);
-    }
-  };
-
-  const scrollByDirection = (direction) => {
-    const nextIndex = Math.max(0, Math.min(displayedArticles.length - 1, activeIndex + direction));
-    scrollToArticle(nextIndex);
-  };
-
-  const handleScroll = () => {
-    const track = trackRef.current;
-
-    if (!track) {
-      return;
-    }
-
-    const cardWidth = track.children[0]?.getBoundingClientRect().width ?? 1;
-    const gap = 18;
-    const nextIndex = Math.round(track.scrollLeft / (cardWidth + gap));
-
-    setActiveIndex(Math.max(0, Math.min(displayedArticles.length - 1, nextIndex)));
-  };
-
-  return (
-    <section className="section articles-section reveal-on-scroll reveal-section" id={isEnglish ? "en-blog" : "blog"}>
-      <div className="section-inner">
-        <div className="articles-header">
-          <div className="section-heading">
-            <span>{isEnglish ? "Practical tips" : "Conseils pratiques"}</span>
-            <h2>{isEnglish ? "Articles & tips" : "Articles & conseils"}</h2>
-            <p>
-              {isEnglish
-                ? "Practical tips to better understand the web, improve your visibility, and avoid common mistakes."
-                : "Des conseils pratiques pour mieux comprendre le web, améliorer sa visibilité et éviter les erreurs fréquentes."}
-            </p>
-          </div>
-
-          <div className="articles-controls" role="group" aria-label={isEnglish ? "Article navigation" : "Navigation des articles"}>
-            <button type="button" onClick={() => scrollByDirection(-1)} aria-label={isEnglish ? "Previous article" : "Article précédent"}>
-              ←
-            </button>
-            <button type="button" onClick={() => scrollByDirection(1)} aria-label={isEnglish ? "Next article" : "Article suivant"}>
-              →
-            </button>
-          </div>
-        </div>
-
-        <div className="articles-carousel" ref={trackRef} onScroll={handleScroll}>
-          {displayedArticles.map((article, index) => (
-            <article
-              className="article-card premium-card gradient-border soft-hover reveal-on-scroll reveal-card"
-              key={article.title}
-              style={{ "--reveal-delay": `${index * 80}ms` }}
-            >
-              <div className="article-tags" role="group" aria-label={isEnglish ? "Article topics" : "Thèmes de l’article"}>
-                {article.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-              <h3>{article.title}</h3>
-              <p>{article.description}</p>
-              <button type="button" onClick={() => setSelectedArticle(article)}>
-                {isEnglish ? "Read the article" : "Lire l’article"} <span aria-hidden="true">→</span>
-              </button>
-            </article>
-          ))}
-        </div>
-
-        <div className="articles-pagination" role="group" aria-label={isEnglish ? "Article pagination" : "Pagination des articles"}>
-          {displayedArticles.map((article, index) => (
-            <button
-              className={activeIndex === index ? "is-active" : ""}
-              type="button"
-              key={article.title}
-              onClick={() => scrollToArticle(index)}
-              aria-label={isEnglish ? `Show article ${index + 1}` : `Afficher l’article ${index + 1}`}
-            ></button>
-          ))}
-        </div>
-
-        <button className="articles-soon-button" type="button" onClick={() => setSelectedArticle(displayedArticles[0])}>
-          {isEnglish ? "Full articles coming soon" : "Articles complets à venir"}
-        </button>
-      </div>
-
-      <ArticleSoonModal article={selectedArticle} onClose={() => setSelectedArticle(null)} isEnglish={isEnglish} />
-    </section>
   );
 }
 
@@ -4626,34 +4469,6 @@ const englishProofWorkflow = proofWorkflow.map((step, index) => ({
   ...englishProofWorkflowTranslations[index],
 }));
 
-const englishArticleTranslations = [
-  {
-    title: "How do you know if your site needs a redesign?",
-    description: "The signs that show a site is becoming hard to use, slow, or ineffective.",
-    tags: ["SEO", "UX", "Website"],
-  },
-  {
-    title: "3 signs your site is losing you clients",
-    description: "Confusing navigation, slow loading, lack of clarity: details that can block inquiries.",
-    tags: ["Conversion", "Performance", "UX"],
-  },
-  {
-    title: "Automating without complicating your business",
-    description: "Simple automations to save time without overhauling your entire organization.",
-    tags: ["Automation", "Small business", "Workflow"],
-  },
-  {
-    title: "Should you build an MVP before the real project?",
-    description: "Why starting small can help you test an idea before investing further.",
-    tags: ["MVP", "Prototype", "Strategy"],
-  },
-];
-
-const englishArticles = articles.map((article, index) => ({
-  ...article,
-  ...englishArticleTranslations[index],
-}));
-
 const englishAuditBenefits = ["A clear score", "3 priority risks", "A concrete action plan"];
 
 const englishFaqItems = [
@@ -4959,7 +4774,7 @@ function EnglishHomePage({ onNavigate }) {
 
       <UnifiedEstimator isEnglish onRequest={(request) => showEstimateEmail(request, setQuoteRequest, "en-contact")} />
 
-      <BlogCarousel isEnglish />
+      <BlogPreview isEnglish />
 
       <section className="section method-section reveal-on-scroll reveal-section" id="en-method">
         <div className="section-inner">
@@ -5475,6 +5290,9 @@ function ServicePage({ servicePage, onNavigate }) {
           </div>
         </div>
       </section>
+
+      {servicePage.slug === "chatbot-ia" && <ChatbotPersonalization />}
+      <RelatedBlogArticles serviceSlug={servicePage.slug} />
 
       <section className="case-section">
         <div className="case-shell case-detail-grid">
@@ -8533,6 +8351,16 @@ function App() {
     );
   }
 
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) {
+    return (
+      <>
+        <SiteHeader onNavigate={navigate} pathname={pathname} />
+        {pathname === "/blog" ? <BlogPage /> : <BlogArticlePage article={getBlogArticle(pathname)} />}
+        <SiteFooter onNavigate={navigate} />
+      </>
+    );
+  }
+
   if (pathname.startsWith("/projects/")) {
     return (
       <>
@@ -9055,7 +8883,7 @@ function App() {
 
         <UnifiedEstimator onRequest={(request) => showEstimateEmail(request, setHomeQuoteRequest, "contact")} />
 
-        <BlogCarousel />
+        <BlogPreview />
 
         <section className="section method-section reveal-on-scroll reveal-section" id="method">
           <div className="section-inner">
