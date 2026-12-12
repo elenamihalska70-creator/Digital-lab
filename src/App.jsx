@@ -4581,7 +4581,7 @@ function EnglishHomePage({ onNavigate }) {
   const [quoteRequest, setQuoteRequest] = useState(null);
 
   return (
-    <main>
+    <main className="home-page">
       <section className="hero hero--glass">
         <div className="hero-smoke" aria-hidden="true">
           <div className="smoke-left"></div>
@@ -8652,7 +8652,7 @@ function App() {
         onLogout={handleLogout}
       />
 
-      <main>
+      <main className="home-page">
         <section className="hero hero--glass">
           <div className="hero-smoke" aria-hidden="true">
             <div className="smoke-left"></div>
