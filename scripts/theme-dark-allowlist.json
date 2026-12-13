@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "description": "Closed lists used by check-theme-dark-isolation. 'entries': differences allowed between reference and branch (route, width, selector, property, reason, lot, validatedBy). 'knownUnstable': reference instabilities reported as explicit WARNINGS (exit 4), never as PASS; a match needs the exact route, width, part, section class, element class, property, and both values among observedValues.",
+  "entries": [],
+  "knownUnstable": [
+    {
+      "id": "KU-01",
+      "route": "/services/gestion-reseaux-sociaux/",
+      "width": 1440,
+      "part": "fp",
+      "sectionClass": "sm-section",
+      "elementClass": "case-shell",
+      "properties": ["margin-left", "margin-right"],
+      "observedValues": ["0px", "106px"],
+      "status": "warning",
+      "reason": ".sm-section .case-shell { width: min(1180px, 100%); margin: 0 auto } resolves to 0px instead of 106px on the first of three renders (2 full passes out of 2, 0 out of 1 targeted pass): layout of the section not settled when read. Screenshots identical to the pixel.",
+      "observed": "DL-THEME-00, 13/12/2026, harness v1.0 and v1.0.1",
+      "reviewAt": "LOT DL-THEME-06 (pages, Social Media)",
+      "validatedBy": "owner, 13/12/2026"
+    }
+  ]
+}
