@@ -57,18 +57,39 @@ for (const k of htmlKeys) {
 check("S2", "prerendered HTML = reference + anti-flash script + data-theme=\"dark\" only", !htmlBad.length && htmlKeys.length >= 16, `${htmlKeys.length} HTML files${htmlBad.length ? `; other differences in ${htmlBad.join(", ")}` : ""}`);
 check("S3", "disabled switch on every HTML: script first, data-theme=\"dark\", false, no marker, no theme-color", !disabledBad.length, disabledBad.slice(0, 5).join(" | "));
 
-const CSS_ADDED = [
-  ":root.theme-switching *,:root.theme-switching :before,:root.theme-switching :after{transition:none!important}",
-  ":root[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}",
-];
-const cssKeys = [...branch.keys()].filter((k) => k.endsWith(".css"));
-const cssBad = [];
-for (const k of cssKeys) {
-  let b = readFileSync(branch.get(k), "utf8"); const r = readFileSync(ref.get(k), "utf8");
-  for (const frag of CSS_ADDED) { const n = b.split(frag).length - 1; if (n !== 1) cssBad.push(`${k}: rule found ${n}× (${frag.slice(0, 40)}…)`); b = b.replace(frag, ""); }
-  if (b !== r) cssBad.push(`${k}: other CSS differences`);
+// S4 (LOT 2: generalised). The CSS must equal the reference once removed (a) the theme-switching rule and (b) every
+// rule whose selectors ALL start with :root[data-theme=light] — at top level or inside @media / @supports / @layer.
+// Anything else (a Dark rule changed, a rule not scoped to Light, a mixed selector list) is a difference.
+const THEME_SWITCHING = ":root.theme-switching *,:root.theme-switching :before,:root.theme-switching :after";
+const splitTop = (text, sep) => { const out = []; let depth = 0, quote = null, start = 0; for (let i = 0; i < text.length; i += 1) { const c = text[i]; if (quote) { if (c === "\\") i += 1; else if (c === quote) quote = null; continue; } if (c === '"' || c === "'") quote = c; else if (c === "(" || c === "[") depth += 1; else if (c === ")" || c === "]") depth -= 1; else if (c === sep && depth === 0) { out.push(text.slice(start, i)); start = i + 1; } } out.push(text.slice(start)); return out; };
+function stripLightRules(css, removed) {
+  let out = "", i = 0;
+  while (i < css.length) {
+    const open = (() => { let quote = null; for (let j = i; j < css.length; j += 1) { const c = css[j]; if (quote) { if (c === "\\") j += 1; else if (c === quote) quote = null; continue; } if (c === '"' || c === "'") quote = c; else if (c === "{") return j; else if (c === "}") return -1; } return -1; })();
+    if (open < 0) { out += css.slice(i); break; }
+    let depth = 1, j = open + 1, quote = null;
+    for (; j < css.length && depth; j += 1) { const c = css[j]; if (quote) { if (c === "\\") j += 1; else if (c === quote) quote = null; continue; } if (c === '"' || c === "'") quote = c; else if (c === "{") depth += 1; else if (c === "}") depth -= 1; }
+    const prelude = css.slice(i, open); const body = css.slice(open + 1, j - 1); const trimmed = prelude.trim();
+    if (/^@(media|supports|layer|container)\b/.test(trimmed)) {
+      const inner = stripLightRules(body, removed);
+      if (inner.trim()) out += `${prelude}{${inner}}`;
+    } else if (trimmed === THEME_SWITCHING || (!trimmed.startsWith("@") && splitTop(trimmed, ",").every((s) => s.trim().startsWith(":root[data-theme=light]")))) {
+      removed.push(trimmed);
+    } else out += css.slice(i, j);
+    i = j;
+  }
+  return out;
 }
-check("S4", "CSS = reference + the 2 LOT rules (theme-switching, Light color-scheme) only", !cssBad.length && cssKeys.length > 0, cssBad.join(" | ") || `${cssKeys.length} CSS file(s)`);
+const cssKeys = [...branch.keys()].filter((k) => k.endsWith(".css"));
+const cssBad = []; let cssRemoved = 0;
+for (const k of cssKeys) {
+  const removed = [];
+  const b = stripLightRules(readFileSync(branch.get(k), "utf8"), removed); const r = readFileSync(ref.get(k), "utf8");
+  cssRemoved += removed.length;
+  if (!removed.some((s) => s === THEME_SWITCHING)) cssBad.push(`${k}: theme-switching rule missing`);
+  if (b !== r) { let p = 0; while (p < b.length && b[p] === r[p]) p += 1; cssBad.push(`${k}: other CSS differences near "${b.slice(Math.max(0, p - 60), p + 60)}"`); }
+}
+check("S4", "CSS = reference + rules scoped to :root[data-theme=light] (and theme-switching) only", !cssBad.length && cssKeys.length > 0, cssBad.join(" | ") || `${cssKeys.length} CSS file(s), ${cssRemoved} Light-scoped rule(s) set aside`);
 
 const jsKeys = [...branch.keys()].filter((k) => k.endsWith(".js"));
 const jsChanged = jsKeys.filter((k) => unhash(readFileSync(branch.get(k), "utf8")) !== unhash(readFileSync(ref.get(k), "utf8")));

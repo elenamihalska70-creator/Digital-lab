@@ -4,6 +4,7 @@
 // Design System and portal routes kept in Dark. Nothing is written on page load.
 import "./theme.css";
 import "./light/tokens.css";
+import "./light/base.css";
 import { lightModeEnabled, lightModePreview, THEME_STORAGE_KEY, LIGHT_THEME_COLOR, isThemeLockedPath } from "../config/theme.js";
 
 const THEMES = ["light", "dark"];

@@ -1,0 +1,189 @@
+/* DL-THEME-02: Light base elements (Prisme P1 soft). Every selector starts with :root[data-theme="light"], so none
+   of these rules applies to the Dark rendering. Colours come from tokens.css only.
+   Scope: page background and text, sections and their headings, running-text links, primary / secondary buttons,
+   badges, generic cards, focus ring. Header, home sections, forms and pages are later LOTs.
+   Dark islands are excluded: the Hero Glass Cubes (.hero--glass) and everything inside it — its animations, effects,
+   media and pseudo-elements — keep their Dark rendering (checked by check:theme:light:base L6). */
+
+/* ---------- Hero Glass Cubes island: keep the Dark inherited values (index.css body) ---------- */
+:root[data-theme="light"] .hero.hero--glass {
+  color: #ffffff; /* exception to "no hard-coded colour": the Dark body colour the island inherits */
+  color-scheme: normal;
+}
+
+/* ---------- Page ---------- */
+:root[data-theme="light"] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Grain layer (mix-blend-mode: screen) is invisible on a light background: removed rather than neutralised. */
+:root[data-theme="light"] body::before {
+  display: none;
+}
+
+/* ---------- Sections and headings ---------- */
+:root[data-theme="light"] .section {
+  background: var(--bg);
+}
+
+:root[data-theme="light"] .section::before,
+:root[data-theme="light"] .section::after {
+  display: none;
+}
+
+:root[data-theme="light"] .section-heading h2 {
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-theme="light"] .section-heading span {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] .section-heading p {
+  color: var(--text);
+}
+
+/* ---------- Running-text links, inside the sections whose background this LOT sets (.section) ---------- */
+:root[data-theme="light"] main .section :is(p, li) > a:not(.btn) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+:root[data-theme="light"] main .section :is(p, li) > a:not(.btn):hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Buttons (the existing .btn::before light sweep is kept as is) ---------- */
+:root[data-theme="light"] .btn-primary:not(.hero--glass *) {
+  color: var(--btn-fg);
+  background: var(--btn);
+  border-color: transparent;
+  box-shadow: var(--btn-hi), var(--btn-glow);
+  filter: none;
+}
+
+:root[data-theme="light"] .btn-primary:not(.hero--glass *):hover {
+  background: var(--btn-h);
+  box-shadow: var(--btn-hi), var(--btn-glow-h);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="light"] .btn-primary:not(.hero--glass *):active {
+  background: var(--btn-a);
+  transform: none;
+}
+
+:root[data-theme="light"] .btn-secondary:not(.hero--glass *) {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--control), var(--sh);
+  backdrop-filter: none;
+  filter: none;
+}
+
+:root[data-theme="light"] .btn-secondary:not(.hero--glass *):hover {
+  box-shadow: inset 0 0 0 1.5px var(--ink), var(--sh-h);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="light"] :is(.btn-primary, .btn-secondary):not(.hero--glass *):is([disabled], [aria-disabled="true"]) {
+  color: var(--muted);
+  background: var(--band);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* ---------- Badges ---------- */
+:root[data-theme="light"] .badge:not(.hero--glass *) {
+  color: var(--tag-ink);
+  background: var(--tag-bg);
+  border-color: transparent;
+  box-shadow: none;
+  /* Glass neutralisation, limited to this LOT's badges (Dark rule: backdrop-filter: blur(12px)). */
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .badge:not(.hero--glass *):hover {
+  background: var(--tag-bg);
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] .badge:not(.hero--glass *) span {
+  background: var(--accent);
+}
+
+/* ---------- Generic cards: opaque surface, 1px edge drawn by background layers (no pseudo-element) ---------- */
+:root[data-theme="light"] :is(.premium-card, .glass-card):not(.hero--glass *) {
+  border: 1px solid transparent;
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+  box-shadow: var(--sh);
+  /* Glass neutralisation, limited to this LOT's cards (only the standard property is written: Lightning CSS adds the
+     -webkit- prefix itself; writing both made it keep the prefixed one only). !important: the Dark .premium-card / .glass-section
+     backdrop-filter is re-declared by page rules of higher specificity (G2 .home-page, sm-*), which must not
+     leave frosted glass on an opaque light card. Islands excluded by :not(.hero--glass *). */
+  backdrop-filter: none !important;
+}
+
+:root[data-theme="light"] :is(.premium-card, .glass-card):not(.hero--glass *):hover {
+  background:
+    var(--card-fill) padding-box,
+    var(--prism-edge) border-box;
+  box-shadow: var(--sh-h);
+  transform: translateY(var(--lift));
+}
+
+/* Prismatic halo under the card, on ::after, ONLY for cards whose Dark rendering has no pseudo-element:
+   .premium-card (already position: relative + isolation: isolate in Dark), minus the six classes that
+   carry their own ::before / ::after in Dark. Checked by check:theme:light:base L11. */
+:root[data-theme="light"] .premium-card:not(.project-card, .trust-card, .method-step-card, .improvement-card, .included-card, .gradient-border, .hero--glass *)::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -10px;
+  height: 55%;
+  z-index: -2;
+  border-radius: 40px;
+  pointer-events: none;
+  background: var(--prism-edge);
+  filter: blur(var(--halo-blur));
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="light"] .premium-card:not(.project-card, .trust-card, .method-step-card, .improvement-card, .included-card, .gradient-border, .hero--glass *):hover::after {
+  opacity: var(--halo);
+}
+
+/* ---------- Focus: double ring, no transition (common rule 5); Hero island keeps its Dark focus ---------- */
+:root[data-theme="light"] :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible:not(.hero--glass *) {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--focus);
+  transition: none;
+}
+
+:root[data-theme="light"] .btn-primary:focus-visible:not(.hero--glass *) {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--focus), var(--btn-glow);
+}
+
+/* ---------- Reduced motion: no lift, no transition; hover and focus states are kept ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] :is(.btn-primary, .btn-secondary, .badge, .premium-card, .glass-card):not(.hero--glass *),
+  :root[data-theme="light"] :is(.btn-primary, .btn-secondary, .badge, .premium-card, .glass-card):not(.hero--glass *):hover {
+    transform: none;
+    transition: none;
+  }
+
+  :root[data-theme="light"] .premium-card:not(.hero--glass *)::after {
+    transition: none;
+  }
+}
