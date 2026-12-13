@@ -43,4 +43,11 @@
   /* Hero island framing: defined here, used in LOT DL-THEME-04 only */
   --hero-btn-glow: 0 9px 30px -8px rgba(110, 114, 255, 0.57);
   --hero-sh: 0 26px 54px -40px rgba(30, 40, 120, 0.42);
+
+  /* Chrome (LOT DL-THEME-03): header surface and scrims, no blur. The header is opaque: at .86 (planned value),
+     without blur, the dark Hero island showed through it (grey band, ghosted headline in the compact state). */
+  --header-bg: #FFFFFF;
+  --scrim: rgba(18, 21, 53, 0.35);
+  --scrim-strong: rgba(18, 21, 53, 0.45);
+  --scrim-modal: rgba(18, 21, 53, 0.55);
 }

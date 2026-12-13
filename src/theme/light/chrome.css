@@ -1,0 +1,410 @@
+/* DL-THEME-03: Light chrome shared by every route. Step 1: header (initial and compact), navigation, mobile menu,
+   language switcher and cookie interfaces. Step 2: footer, mobile sticky CTA, scroll progress, project window. Every selector starts with :root[data-theme="light"]: nothing applies
+   to the Dark rendering. Colors come from tokens.css only. No blur: surfaces are opaque (or nearly) instead.
+   The Dark switch styles live in ../theme-toggle.css, injected by ThemeToggle.jsx. Portal controls of the header
+   (client / admin buttons, sign-in) stay out of scope: hidden in production, their routes are locked to Dark. */
+
+/* ---------- Header: initial and compact states (dimensions unchanged, only surfaces and colors) ---------- */
+:root[data-theme="light"] .navbar,
+:root[data-theme="light"] .navbar.is-scrolled {
+  border-color: var(--edge);
+  background: var(--header-bg);
+  box-shadow: var(--sh);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .navbar.is-scrolled {
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] .navbar-brand {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .navbar-brand img,
+:root[data-theme="light"] .navbar-brand:hover img {
+  box-shadow: 0 0 0 1px var(--edge), var(--sh);
+}
+
+/* Desktop: hairline between the brand row and the links row. */
+:root[data-theme="light"] .navbar-menu {
+  border-top-color: var(--edge);
+}
+
+/* ---------- Navigation links ---------- */
+:root[data-theme="light"] .navbar-menu a {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .navbar-menu a:hover {
+  color: var(--link);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .navbar-menu a.is-active {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .navbar-menu a::after {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* "Audit gratuit" (external link, never the current page): tag pill.
+   The Dark rule is `.nav-link-emphasis { color: #ffffff !important }`: only another !important can replace it
+   (the only !important of this file). */
+:root[data-theme="light"] .navbar-menu a.nav-link-emphasis {
+  border-color: var(--tag-bg);
+  background: var(--tag-bg);
+  box-shadow: none;
+  color: var(--tag-ink) !important;
+}
+
+/* ---------- Header CTA: secondary button ---------- */
+:root[data-theme="light"] .navbar-menu a.navbar-cta {
+  border-color: var(--control);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] .navbar-menu a.navbar-cta:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh-h);
+}
+
+/* ---------- Language switcher (the theme switch has the same look, see theme-toggle.css) ---------- */
+:root[data-theme="light"] .lang-switcher {
+  border-color: var(--edge);
+  background: var(--surface);
+}
+
+:root[data-theme="light"] .navbar-menu .lang-switcher a.lang-switcher-link {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:root[data-theme="light"] .navbar-menu .lang-switcher a.lang-switcher-link:hover {
+  color: var(--ink);
+  background: var(--band);
+}
+
+:root[data-theme="light"] .navbar-menu .lang-switcher a.lang-switcher-link.is-active {
+  color: var(--tag-ink);
+  background: var(--tag-bg);
+}
+
+:root[data-theme="light"] .lang-switcher-divider {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .lang-switcher-flag {
+  outline-color: var(--edge);
+}
+
+/* ---------- Burger (<= 1180 px) ---------- */
+:root[data-theme="light"] .navbar-burger {
+  border-color: var(--control);
+  background: var(--surface);
+}
+
+:root[data-theme="light"] .navbar-burger span {
+  background: var(--ink);
+}
+
+:root[data-theme="light"] .navbar.is-menu-open .navbar-burger {
+  border-color: var(--accent);
+  background: var(--tag-bg);
+  box-shadow: none;
+}
+
+/* ---------- Mobile menu (<= 1180 px): opaque panel, scrim behind the header ---------- */
+@media (max-width: 1180px) {
+  :root[data-theme="light"] .navbar-menu {
+    border-color: var(--edge);
+    background: var(--bg);
+    box-shadow: var(--sh-h);
+    backdrop-filter: none;
+  }
+
+  :root[data-theme="light"] .navbar-menu a:hover,
+  :root[data-theme="light"] .navbar-menu a.is-active {
+    border-color: var(--edge);
+    background: var(--surface);
+  }
+
+  /* Visual only, under the header and its menu (the frame is a stacking context); clicks pass through as in Dark. */
+  :root[data-theme="light"] .navbar-frame:has(> .navbar.is-menu-open)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--scrim);
+    pointer-events: none;
+  }
+}
+
+/* ---------- Cookie banner and preferences dialog ---------- */
+:root[data-theme="light"] .consent-banner,
+:root[data-theme="light"] .consent-dialog {
+  border-color: var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] .consent-banner p,
+:root[data-theme="light"] .consent-dialog p {
+  color: var(--text);
+}
+
+:root[data-theme="light"] .consent-banner a,
+:root[data-theme="light"] .consent-dialog a {
+  color: var(--link);
+}
+
+:root[data-theme="light"] .consent-dialog::backdrop {
+  background: var(--scrim-strong);
+}
+
+/* Accept, reject and customize keep one identical style (equal prominence, CNIL): secondary, never solid indigo. */
+:root[data-theme="light"] .consent-button {
+  border-color: var(--control);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] .consent-button:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] .consent-category {
+  border-color: var(--edge);
+}
+
+:root[data-theme="light"] .consent-category legend {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .consent-always-on {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .consent-toggle {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .consent-toggle input {
+  accent-color: var(--accent);
+}
+
+:root[data-theme="light"] .consent-close {
+  color: var(--link);
+}
+
+/* ---------- Scroll progress ---------- */
+:root[data-theme="light"] .scroll-progress {
+  background: transparent;
+}
+
+:root[data-theme="light"] .scroll-progress span {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* ---------- Footer: light band, no blur, no smoke ---------- */
+:root[data-theme="light"] .footer {
+  border-top-color: var(--edge);
+  background: var(--band);
+  box-shadow: none;
+  color: var(--text);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .footer-smoke {
+  display: none;
+}
+
+:root[data-theme="light"] .footer-brand {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .footer-brand img,
+:root[data-theme="light"] .footer-brand:hover img {
+  box-shadow: 0 0 0 1px var(--edge), var(--sh);
+}
+
+:root[data-theme="light"] .footer-column h3 {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .footer-brand-column p,
+:root[data-theme="light"] .footer a,
+:root[data-theme="light"] .footer-links span,
+:root[data-theme="light"] .footer-links .footer-contact-link {
+  color: var(--text);
+}
+
+:root[data-theme="light"] .footer a:hover,
+:root[data-theme="light"] .footer-links .footer-contact-link:hover {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .footer-links .footer-contact-link svg {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] .footer .footer-siret {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .footer-contact-column {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] .footer-links a.social-icon-link {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--sh);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .footer-links a.social-icon-link:hover {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: var(--sh-h);
+  color: var(--link);
+  text-decoration: none;
+}
+
+:root[data-theme="light"] .footer-stack span,
+:root[data-theme="light"] .footer-stack span:hover {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--text);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .footer-bottom {
+  border-top-color: var(--edge);
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .footer-consent-button {
+  color: var(--text);
+}
+
+:root[data-theme="light"] .footer-consent-button:hover {
+  color: var(--link);
+}
+
+/* ---------- Mobile sticky CTA (<= 768 px): the LOT 2 primary button, raised above the page ---------- */
+:root[data-theme="light"] .mobile-sticky-cta {
+  border-color: transparent;
+  background: var(--btn);
+  box-shadow: var(--btn-hi), var(--btn-glow), var(--sh-h);
+  color: var(--btn-fg);
+}
+
+:root[data-theme="light"] .mobile-sticky-cta:hover {
+  background: var(--btn-h);
+}
+
+:root[data-theme="light"] .mobile-sticky-cta:active {
+  background: var(--btn-a);
+}
+
+/* Light only (owner decision, 13/12/2026): while the cookie banner is shown, the sticky CTA is hidden (it sat entirely
+   under the banner); it comes back once the banner is closed. The public Dark behaviour is unchanged. */
+:root[data-theme="light"]:has([data-consent-banner]) .mobile-sticky-cta {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ---------- Project window (homepage, FR and EN). The article window has no markup any more (CSS only). ---------- */
+:root[data-theme="light"] .project-modal-overlay {
+  background: var(--scrim-modal);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .project-modal {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--sh-h);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .project-modal::before {
+  display: none;
+}
+
+:root[data-theme="light"] .project-modal-close {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .project-modal-close:hover {
+  border-color: var(--ink);
+  background: var(--band);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .project-modal-kicker,
+:root[data-theme="light"] .project-modal-grid article span {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] .project-modal h2,
+:root[data-theme="light"] .project-modal-adaptations h3 {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] .project-modal-description,
+:root[data-theme="light"] .project-modal-grid article p {
+  color: var(--text);
+}
+
+:root[data-theme="light"] .project-modal-grid article {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+/* ---------- Reduced motion: no lift, no transition; states kept ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] :is(.navbar, .navbar-menu, .navbar-menu a, .navbar-burger, .navbar-burger span, .navbar-brand img),
+  :root[data-theme="light"] .navbar-menu a:hover,
+  :root[data-theme="light"] .navbar-menu a.navbar-cta:hover,
+  :root[data-theme="light"] :is(.footer a, .footer-stack span, .footer-brand img, .mobile-sticky-cta, .project-modal-close),
+  :root[data-theme="light"] :is(.footer a, .footer-stack span, .project-modal-close):hover {
+    transition: none;
+  }
+
+  :root[data-theme="light"] .navbar-menu a:hover,
+  :root[data-theme="light"] .navbar-menu a.navbar-cta:hover,
+  :root[data-theme="light"] .navbar-brand:hover img,
+  :root[data-theme="light"] :is(.footer a, .footer-stack span, .project-modal-close):hover,
+  :root[data-theme="light"] .footer-brand:hover img {
+    transform: none;
+  }
+}

@@ -46,6 +46,8 @@ import { getTaxMention } from "./config/taxMention";
 import { groupServicesByPole } from "./config/servicePoles";
 import { buildQuoteMailto } from "./utils/quoteMailto";
 import { applyRouteLock } from "./theme/theme.js";
+import ThemeToggle from "./theme/ThemeToggle.jsx";
+import { lightModeEnabled } from "./config/theme.js";
 
 const auditLandingPath = "/audit-site-web";
 const legalNoticePath = "/mentions-legales";
@@ -1927,6 +1929,9 @@ function ProjectModal({ project, onClose, isEnglish = false }) {
     }
 
     const previousOverflow = document.body.style.overflow;
+    // LOT DL-THEME-03 (owner decision): focus goes back to the trigger on closing, only where the theme mechanism is
+    // enabled (preview). The public build (lightModeEnabled = false) keeps its behaviour; this code is removed from it.
+    const trigger = lightModeEnabled ? document.activeElement : null;
 
     document.body.style.overflow = "hidden";
     window.setTimeout(() => closeButtonRef.current?.focus(), 0);
@@ -1942,6 +1947,7 @@ function ProjectModal({ project, onClose, isEnglish = false }) {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (lightModeEnabled && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [project, onClose]);
 
@@ -7891,6 +7897,7 @@ function SiteHeader({
               EN
             </a>
           </div>
+          <ThemeToggle isEnglish={isEnglishPath} pathname={pathname} />
           </div>
         </nav>
       </header>
