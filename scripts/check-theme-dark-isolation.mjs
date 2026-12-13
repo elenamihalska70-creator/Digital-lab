@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import {
   launch, startServer, openPage, listRoutes, stableFingerprint, fingerprint, documentFingerprint, pageInfo,
-  sectionShots, pixelDiff, keyboardWalk, stateFingerprints, diffFingerprints, diffValues, knownUnstableMatch, PROPS, FREEZE, MASK, FIXED_TIME,
+  sectionShots, pixelDiff, keyboardWalk, stateFingerprints, diffFingerprints, diffValues, knownUnstableMatch, applyExpectedDocument, PROPS, FREEZE, MASK, FIXED_TIME,
 } from "./theme-harness.mjs";
 
 const args = process.argv.slice(2);
@@ -40,7 +40,8 @@ if (!NOISE && !existsSync(join(branchDist, "index.html"))) envError("./dist miss
 const lists = JSON.parse(await readFile(new URL("./theme-dark-allowlist.json", import.meta.url), "utf8"));
 const allowlist = lists.entries;
 const knownUnstable = lists.knownUnstable ?? [];
-const HARNESS_VERSION = "1.0.2";
+const expectedDocument = lists.expectedDocument ?? null;
+const HARNESS_VERSION = "1.1.0";
 const allowed = (cell, d) => allowlist.some((e) => (e.route === "*" || e.route === cell.route) && (e.width === "*" || e.width === cell.width) && d.ctx.includes(e.selector) && (e.property === "*" || e.property === d.prop));
 
 const refRoutes = await listRoutes(refDist);
@@ -122,7 +123,9 @@ function compare(cell, runs) {
     C.info.sections.forEach((s, i) => { const d = Math.abs(s.h - (A.info.sections[i]?.h ?? 0)); if (d > 1) fail(cell, `section ${s.cls} height ${A.info.sections[i]?.h} -> ${s.h}`, null); });
     if (C.info.overflow !== A.info.overflow) fail(cell, `horizontal overflow ${A.info.overflow} -> ${C.info.overflow}`, null);
     const docNoise = diffValues(A.doc, B.doc).map((d) => d.k);
-    const docDiff = diffValues(A.doc, C.doc).filter((d) => !docNoise.includes(d.k));
+    const expected = applyExpectedDocument(expectedDocument, A.doc, C.doc);
+    if (expected.problems.length) { result.regressions += expected.problems.length; fail(cell, "expected document change missing or different", expected.problems); }
+    const docDiff = diffValues(expected.ref, expected.branch).filter((d) => !docNoise.includes(d.k));
     if (docNoise.length) unstableReport.push({ cell: cell.label, part: "document", count: docNoise.length, sample: docNoise });
     if (docDiff.length) { result.regressions += docDiff.length; fail(cell, "document / <head> differs", docDiff); }
   }
@@ -197,6 +200,7 @@ const minutes = Math.round((Date.now() - t0) / 600) / 100;
 const playwrightVersion = JSON.parse(await readFile(new URL("../node_modules/playwright/package.json", import.meta.url), "utf8")).version;
 const params = {
   harnessVersion: HARNESS_VERSION,
+  expectedDocument,
   mode: NOISE ? "noise (reference x3)" : "isolation (reference x2 + branch)", valid: !ONLY, only: ONLY ?? null, commit: sha,
   referenceDist: refDist, branchDist: NOISE ? null : branchDist, routes, cells: matrix.length, node: process.version, playwright: playwrightVersion,
   chromium: (await launch().then(async (b) => { const v = b.version(); await b.close(); return v; })),
@@ -212,6 +216,7 @@ const md = [
   `- Cellules : ${matrix.length} — durée ${minutes} min — Playwright ${playwrightVersion}, Chromium ${params.chromium}, Node ${process.version}`,
   `- Requêtes hors local annulées : ${network.blocked} — écritures réseau : ${network.writes}`,
   `- **Statut : ${status}** — harnais v${HARNESS_VERSION}`,
+  `- Exceptions de document appliquées : ${expectedDocument ? `${expectedDocument.id} (${expectedDocument.lot}) — <html> ${JSON.stringify(expectedDocument.htmlAttributes)}, script(s) en tête ${JSON.stringify(expectedDocument.prependInlineHeadScripts)}, hachage Vite des feuilles de style normalisé` : "aucune"}`,
   `- **Régressions : ${failures.length}** — instabilités non répertoriées : ${unstableReport.length} — avertissements (instables connues) : ${warnings.length}`, "",
   "| Cellule | Régressions | Instables | Sections (identique / bruit / régression) | Arrêts clavier sans focus visible |", "|---|---|---|---|---|",
   ...cells.map((c) => `| ${c.label} | ${c.regressions} | ${c.unstable} | ${c.sections ? ["identique", "bruit", "REGRESSION"].map((v) => c.sections.filter((s) => s.verdict === v).length).join(" / ") : "—"} | ${c.focusMissing ?? "—"} |`),

@@ -134,9 +134,38 @@ export const documentFingerprint = (tab) => tab.evaluate(() => {
     meta: [...document.head.querySelectorAll("meta[name], meta[property]")].map((m) => `${m.getAttribute("name") || m.getAttribute("property")}=${m.getAttribute("content")}`),
     themeColor: [...document.head.querySelectorAll('meta[name="theme-color"]')].map((m) => `${m.getAttribute("content")}|${m.getAttribute("media") || ""}`),
     stylesheets: [...document.querySelectorAll('link[rel="stylesheet"], style')].map((s) => (s.tagName === "LINK" ? `link:${new URL(s.href).pathname}` : `style:${s.textContent.length}`)),
-    inlineHeadScripts: [...document.head.querySelectorAll("script:not([src])")].map((s) => `${s.type || "classic"}:${s.textContent.length}`),
+    // v1.1: type, length and FNV-1a hash of the text (line endings normalized) so the content is pinned, not only its size.
+    inlineHeadScripts: [...document.head.querySelectorAll("script:not([src])")].map((s) => {
+      const text = s.textContent.replace(/\r\n?/g, "\n"); let h = 0x811c9dc5;
+      for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      return `${s.type || "classic"}:${text.length}:${h.toString(16)}`;
+    }),
   };
 });
+
+// v1.1: closed list of document changes validated for a LOT (theme-dark-allowlist.json "expectedDocument").
+// Each expected change must be present EXACTLY on the branch (otherwise it is reported); only then is it removed
+// before the comparison. Nothing else is excused: any other attribute, script, meta or stylesheet difference stays
+// a regression. Stylesheet names are compared after replacing the Vite content hash (CSS content is checked by
+// check:theme:core and its visual effect by the computed styles and screenshots of this harness).
+export function applyExpectedDocument(expected, ref, branch) {
+  if (!expected || !ref || !branch) return { ref, branch, problems: [] };
+  const problems = []; const r = structuredClone(ref); const b = structuredClone(branch);
+  for (const [name, value] of Object.entries(expected.htmlAttributes ?? {})) {
+    if (b.htmlAttributes[name] !== value) problems.push(`<html ${name}> expected "${value}", found "${b.htmlAttributes[name] ?? "(absent)"}"`);
+    else if (r.htmlAttributes[name] === undefined) delete b.htmlAttributes[name];
+  }
+  const prepend = expected.prependInlineHeadScripts ?? [];
+  const first = b.inlineHeadScripts.slice(0, prepend.length);
+  if (JSON.stringify(first) !== JSON.stringify(prepend)) problems.push(`first inline head script(s) ${JSON.stringify(first)} instead of ${JSON.stringify(prepend)}`);
+  else b.inlineHeadScripts = b.inlineHeadScripts.slice(prepend.length);
+  if (expected.stylesheetHash) {
+    const re = new RegExp(expected.stylesheetHash.pattern);
+    const norm = (list) => list.map((s) => s.replace(re, expected.stylesheetHash.replacement));
+    r.stylesheets = norm(r.stylesheets); b.stylesheets = norm(b.stylesheets);
+  }
+  return { ref: r, branch: b, problems };
+}
 
 export const pageInfo = (tab) => tab.evaluate(() => ({
   sections: [...document.querySelectorAll("main > section")].map((s) => ({ cls: [...s.classList].filter((c) => !c.startsWith("reveal") && c !== "is-visible").join("."), h: Math.round(s.getBoundingClientRect().height * 10) / 10 })),

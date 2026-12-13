@@ -2,6 +2,31 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // DL-THEME-01 anti-flash: sets data-theme before any stylesheet. The Light switch below is replaced at build
+      // time (vite.config.js). Disabled: Dark is set and nothing else happens (storage never read).
+      (function () {
+        var d = document.documentElement, t = "dark", on = false;
+        try {
+          on = __DL_LIGHT_ENABLED__ === true;
+          if (on && !/^\/(?:design-system|login|dashboard|espace-client|admin|sign-up|signup|register)(?:\/|$)/i.test(location.pathname)) {
+            t = "light";
+            try { var s = localStorage.getItem("dl-theme"); if (s === "dark" || s === "light") t = s; } catch (e) {}
+          }
+        } catch (e) { on = false; t = "dark"; }
+        d.setAttribute("data-theme", t);
+        if (!on) return;
+        // Prerendered pages may hold a theme-color meta serialized at build time and parsed after this script:
+        // only the meta of this page load is kept (none in Dark); the others are removed before any rendering.
+        var m = null, sel = 'meta[name="theme-color"][data-dl-theme]';
+        if (t === "light") { m = document.createElement("meta"); m.setAttribute("name", "theme-color"); m.setAttribute("data-dl-theme", ""); m.setAttribute("content", "#F0F3F9"); document.head.appendChild(m); }
+        var clean = function () { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (l[i] !== m) l[i].parentNode.removeChild(l[i]); };
+        try {
+          var o = new MutationObserver(clean); o.observe(d, { childList: true, subtree: true });
+          document.addEventListener("DOMContentLoaded", function () { clean(); o.disconnect(); });
+        } catch (e) { document.addEventListener("DOMContentLoaded", clean); }
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/logo-digital-lab.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="contact" content="contact@digitallab.studio" />

@@ -45,6 +45,7 @@ import {
 import { getTaxMention } from "./config/taxMention";
 import { groupServicesByPole } from "./config/servicePoles";
 import { buildQuoteMailto } from "./utils/quoteMailto";
+import { applyRouteLock } from "./theme/theme.js";
 
 const auditLandingPath = "/audit-site-web";
 const legalNoticePath = "/mentions-legales";
@@ -8052,6 +8053,7 @@ function App() {
 
   useEffect(() => {
     applyPageMetadata(pathname);
+    applyRouteLock(pathname);
     trackPageView();
   }, [pathname]);
 

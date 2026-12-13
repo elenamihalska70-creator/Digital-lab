@@ -1,0 +1,7 @@
+/* DL-THEME-01: during a theme change only (class set for two frames), cut transitions so that hundreds of
+   elements do not animate colours and shadows. The class is never present in the current Dark rendering. */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}

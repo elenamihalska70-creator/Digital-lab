@@ -1,7 +1,16 @@
 {
-  "version": 2,
-  "description": "Closed lists used by check-theme-dark-isolation. 'entries': differences allowed between reference and branch (route, width, selector, property, reason, lot, validatedBy). 'knownUnstable': reference instabilities reported as explicit WARNINGS (exit 4), never as PASS; a match needs the exact route, width, part, section class, element class, property, and both values among observedValues.",
+  "version": 3,
+  "description": "Closed lists used by check-theme-dark-isolation. 'entries': computed-style differences allowed between reference and branch (route, width, selector, property, reason, lot, validatedBy) - none. 'knownUnstable': reference instabilities reported as explicit WARNINGS (exit 4), never as PASS; a match needs the exact route, width, part, section class, element class, property, and both values among observedValues. 'expectedDocument': technical document changes validated for a LOT; each must be present exactly on the branch, nothing else is excused.",
   "entries": [],
+  "expectedDocument": {
+    "id": "ED-01",
+    "lot": "DL-THEME-01",
+    "validatedBy": "owner, 13/12/2026",
+    "reason": "Theme mechanism, disabled: data-theme=\"dark\" on <html> and the inline anti-flash script first in <head>. The CSS bundle name changes with its content (two rules that never match in Dark; content checked by check:theme:core).",
+    "htmlAttributes": { "data-theme": "dark" },
+    "prependInlineHeadScripts": ["classic:1731:99fdd6ee"],
+    "stylesheetHash": { "pattern": "^link:/assets/index-[A-Za-z0-9_-]{8}\\.css$", "replacement": "link:/assets/index-[hash].css" }
+  },
   "knownUnstable": [
     {
       "id": "KU-01",

@@ -1,0 +1,5 @@
+/* DL-THEME-01: Light tokens arrive in LOT DL-THEME-02. Nothing applies to the Dark rendering:
+   no color-scheme is declared for Dark on purpose (native controls must stay as they are). */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
