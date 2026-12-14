@@ -7,6 +7,7 @@ import "./light/tokens.css";
 import "./light/base.css";
 import "./light/chrome.css";
 import "./light/home.css";
+import "./light/forms.css";
 import { lightModeEnabled, lightModePreview, THEME_STORAGE_KEY, LIGHT_THEME_COLOR, isThemeLockedPath } from "../config/theme.js";
 
 const THEMES = ["light", "dark"];

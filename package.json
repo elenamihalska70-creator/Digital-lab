@@ -33,6 +33,7 @@
     "check:theme:light:base": "node scripts/check-theme-light-base.mjs",
     "check:theme:light:chrome": "node scripts/check-theme-light-chrome.mjs",
     "check:theme:light:home": "node scripts/check-theme-light-home.mjs",
+    "check:theme:light:forms": "node scripts/check-theme-light-forms.mjs",
     "check:theme:contrast": "node scripts/check-theme-contrast-inventory.mjs"
   },
   "engines": {

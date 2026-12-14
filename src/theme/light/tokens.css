@@ -50,4 +50,10 @@
   --scrim: rgba(18, 21, 53, 0.35);
   --scrim-strong: rgba(18, 21, 53, 0.45);
   --scrim-modal: rgba(18, 21, 53, 0.55);
+
+  /* Functional states (LOT DL-THEME-05, owner decision of 14/12/2026): errors and confirmations of the estimator,
+     the repair diagnostic and the copy buttons. Text contrast on --surface / --band: 6.52:1 / 5.50:1 (--danger),
+     5.87:1 / 4.96:1 (--success). Always paired with a text message, never the color alone. */
+  --danger: #B4232F;
+  --success: #11734A;
 }

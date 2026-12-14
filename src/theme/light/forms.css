@@ -1,0 +1,427 @@
+/* LOT DL-THEME-05 — estimator and contact in Light (Prisme P1, soft version). Preview only: the Light theme stays
+   disabled on the public site.
+   Scope: the unified estimator (homepage FR / EN and the Social Media page), the repair diagnostic, the « détail et
+   conditions » dialog, the quote e-mail panel, the « Écrivez-moi directement » card, the homepage contact section and
+   the Social Media request block (.sm-request). Never targeted: the Hero island, the LOT 4 sections, the other sm-*
+   sections (LOT 6), the client area.
+   Owner decisions of 14/12/2026: estimator on --band with white question cards and a white result with a prismatic
+   edge; contact panel white with a prismatic top rule; --danger / --success tokens; .sm-request adapted now.
+   Tokens only; no blur, no halo. Dark rules are replaced by higher specificity; the two !important answer the Dark
+   !important colors of .repair-error and .estimator-note. Layout, sizes, positions (sticky result) and content are never changed. */
+
+/* ---------- Shared text colors in the scope (buttons and chips have their own rules below) ---------- */
+:root[data-theme="light"] main :is(.estimator-section, .contact-section, .sm-request) :is(h2, h3, h4, strong, legend, label, summary):not(.btn, .btn *, .estimator-checkboxes label, .estimator-checkboxes label *, .estimator-options button *, .section-heading *) {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+:root[data-theme="light"] main :is(.estimator-section, .contact-section, .sm-request) :is(p, li, small, address span):not(.btn *, .estimator-options button *, .estimator-checkboxes label *, .section-heading *) {
+  color: var(--text);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] main :is(.estimator-section, .contact-section, .sm-request) :is(.estimator-hint, .estimator-note, .contact-response-note, .contact-form-privacy, .estimator-options button small) {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] main :is(.estimator-section, .contact-section, .sm-request) :is(p, li) a:not(.btn) {
+  color: var(--link);
+  text-decoration-color: currentColor;
+}
+
+/* Kickers */
+/* Kickers: scoped like the shared text rules above so that they win over them */
+:root[data-theme="light"] main :is(.estimator-section, .contact-section, .sm-request) :is(.estimator-result > span, .contact-copy > span, .sm-eyebrow, p.contact-email-label, label.quote-email-summary-label):not(.btn *) {
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+:root[data-theme="light"] main .sm-request .sm-eyebrow::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* ---------- Estimator: --band work area, white question cards ---------- */
+:root[data-theme="light"] main .estimator-section .estimator-panel {
+  border-color: var(--edge);
+  background: var(--band);
+  box-shadow: var(--sh);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-progress {
+  background: var(--edge);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-progress span {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-question {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--sh);
+}
+
+/* A question nested in another card (inline pairs, repair fields) stays flat */
+:root[data-theme="light"] main .estimator-section .estimator-question .estimator-question {
+  box-shadow: none;
+}
+
+/* Choice chips and checkbox labels: rest --control, hover --accent, selected --tag-bg + --accent + check mark */
+:root[data-theme="light"] main .estimator-section :is(.estimator-options button, .estimator-checkboxes label) {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .estimator-section :is(.estimator-options button, .estimator-checkboxes label):hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-theme="light"] main .estimator-section :is(.estimator-options button, .estimator-checkboxes label).is-selected {
+  border-color: var(--accent);
+  background: var(--tag-bg);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--tag-ink);
+  transform: none;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-options button::before {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--btn-fg);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-checkboxes label span::before {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-checkboxes label.is-selected span::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--btn-fg);
+}
+
+/* Focus: the double ring of the base rule, kept over the chip states above (one selector per rule with :has) */
+:root[data-theme="light"] main .estimator-section .estimator-options button:focus-visible {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-options button.is-selected:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-checkboxes label:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-checkboxes label.is-selected:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+}
+
+/* Included items, package scope */
+:root[data-theme="light"] main .estimator-section .estimator-included {
+  border-color: var(--edge);
+  background: var(--surface-2);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-included li::before {
+  color: var(--success);
+}
+
+:root[data-theme="light"] main .estimator-section .package-scope .package-limit {
+  color: var(--text);
+}
+
+/* ---------- Result: white, controlled prismatic edge, amounts in --ink ---------- */
+:root[data-theme="light"] main .estimator-section .estimator-result {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--prism-edge) border-box;
+  box-shadow: var(--sh-h);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-result::before,
+:root[data-theme="light"] main .estimator-section .estimator-result::after {
+  opacity: 0;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-result :is(h3, strong, .estimate-total) {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-theme="light"] main .estimator-section :is(.estimate-block, .compact-estimate-block) {
+  border-color: var(--edge);
+  background: var(--surface-2);
+}
+
+:root[data-theme="light"] main .estimator-section .estimate-block.is-first-month {
+  border-color: var(--success);
+  background: var(--surface-2);
+}
+
+/* Disabled request button: readable, not a faded indigo */
+:root[data-theme="light"] main .estimator-section .estimator-result .btn:disabled {
+  opacity: 1;
+  background: var(--band);
+  box-shadow: inset 0 0 0 1.5px var(--control);
+  color: var(--muted);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-result .btn:disabled::before {
+  content: none;
+}
+
+/* ---------- Repair diagnostic: fields and errors ---------- */
+:root[data-theme="light"] main .estimator-section .repair-details {
+  border-color: var(--edge);
+}
+
+:root[data-theme="light"] main .estimator-section :is(.repair-field input, .repair-field textarea) {
+  border-color: var(--control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .estimator-section :is(.repair-field input, .repair-field textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:root[data-theme="light"] main .estimator-section :is(.repair-field input, .repair-field textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+:root[data-theme="light"] main .estimator-section .repair-required {
+  color: var(--danger);
+}
+
+/* Exceptions: the Dark rules are `.repair-error { color: #ffb4c4 !important }` and `.estimator-note { color: #bfb2ef !important }` */
+:root[data-theme="light"] main .estimator-section .repair-error {
+  color: var(--danger) !important;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-note {
+  color: var(--muted) !important;
+}
+
+/* ---------- « Vous ne savez pas quelle formule choisir ? » ---------- */
+:root[data-theme="light"] main .estimator-section .estimator-help {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--sh);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-help p {
+  color: var(--text);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-help a {
+  border-color: transparent;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--control);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-help a:hover {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--ink), var(--sh-h);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-help a:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+}
+
+:root[data-theme="light"] main .estimator-section .estimator-help-icon {
+  border-color: transparent;
+  background: var(--btn);
+  box-shadow: var(--btn-hi);
+  color: var(--btn-fg);
+}
+
+/* ---------- « Voir le détail et les conditions » dialog ---------- */
+:root[data-theme="light"] main .estimate-details-dialog {
+  border-color: var(--edge);
+  background: var(--surface);
+  box-shadow: var(--sh-h);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .estimate-details-dialog::backdrop {
+  background: var(--scrim-modal);
+}
+
+/* ---------- Contact section: white panel, prismatic top rule ---------- */
+:root[data-theme="light"] main .contact-section .contact-panel {
+  border-color: var(--edge);
+  background:
+    var(--prism-edge) top / 100% 3px no-repeat,
+    var(--surface);
+  box-shadow: var(--sh-h);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main .contact-section .contact-panel::before,
+:root[data-theme="light"] main .contact-section .contact-panel::after {
+  opacity: 0;
+}
+
+:root[data-theme="light"] main .contact-section .contact-points li {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .contact-section .contact-points li::before {
+  background: var(--btn);
+  box-shadow: var(--btn-hi);
+  color: var(--btn-fg);
+}
+
+:root[data-theme="light"] main .contact-section .contact-badges span {
+  border-color: var(--edge);
+  background: var(--tag-bg);
+  box-shadow: none;
+  color: var(--tag-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main .contact-section .contact-details {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main .contact-section .contact-details :is(.contact-brand-block, .contact-founder-block) span {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] main .contact-section .contact-link-list a {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .contact-section .contact-link-list a span {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .contact-section .contact-link-list a:hover {
+  color: var(--link);
+}
+
+:root[data-theme="light"] main .contact-section .contact-link-list svg {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main .contact-section .social-icon-link {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main .contact-section .social-icon-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Quote e-mail panel and « Écrivez-moi directement » card (homepage and Social Media) ---------- */
+:root[data-theme="light"] main :is(.contact-section, .sm-request) :is(.quote-email-panel, .contact-email-card) {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: var(--sh);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .quote-email-summary {
+  border-color: var(--control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-address {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  text-decoration-color: var(--link);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy span {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy.is-copied {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy.is-copied span {
+  color: var(--success);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) :is(.quote-email-status, .contact-email-copy-status).is-copied {
+  color: var(--success);
+}
+
+:root[data-theme="light"] main :is(.contact-section, .sm-request) :is(.quote-email-status, .contact-email-copy-status).is-error {
+  color: var(--danger);
+}
+
+/* ---------- Social Media request block: its own --band surface; the sm-* sections around it stay Dark (LOT 6) ---------- */
+:root[data-theme="light"] main .sm-request {
+  background: var(--band);
+}
+
+:root[data-theme="light"] main .sm-request .sm-related-links a {
+  color: var(--link);
+}
+
+/* ---------- Reduced motion: no lift on the chips, cards and links styled here ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] main .estimator-section :is(.estimator-options button, .estimator-checkboxes label, .estimator-help a),
+  :root[data-theme="light"] main .estimator-section :is(.estimator-options button, .estimator-checkboxes label, .estimator-help a):is(:hover, .is-selected),
+  :root[data-theme="light"] main .estimator-section .estimator-options button::before,
+  :root[data-theme="light"] main .estimator-section .estimator-checkboxes label span::before,
+  :root[data-theme="light"] main .contact-section :is(.contact-points li, .contact-badges span, .contact-link-list a, .social-icon-link),
+  :root[data-theme="light"] main .contact-section :is(.contact-points li, .contact-badges span, .contact-link-list a, .social-icon-link):hover,
+  :root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy,
+  :root[data-theme="light"] main :is(.contact-section, .sm-request) .contact-email-copy:hover {
+    transform: none;
+    transition: none;
+  }
+}
