@@ -80,7 +80,7 @@ Passe Dark : groupes rééquilibrés par rapport au LOT 3. `/politique-de-confid
    - **Différences relevées :** aucune sur l'ensemble des cellules comparées.
    - **Conclusion :** le contrôle complet dépasse la fenêtre d'une commande au premier plan. Ce qu'il vérifie au rendu est couvert par la passe Dark consolidée (89/89).
    - **Arbitrage :** variante de PE-03 acceptée. Statut **non terminé**, jamais PASS ; résultats partiels conservés (`suite/check-home-glow-isolation.log`, `-2.log`). Campagne non relancée.
-2. **`check-carousel-ui` (PE-06).** Le symptôme diffère du registre : « No 3750 ms carousel interval » au bout de 3 s, au lieu d'une attente de 45 s.
+2. **`check-carousel-ui` (PE-06).** Le message « No 3750 ms carousel interval » figure déjà au registre : il était survenu une fois au LOT 1 (marge de 30 ms fragile). La nouvelle observation est sa **reproductibilité selon le répertoire d'exécution** (le registre fait foi).
    - Lancé depuis le worktree, l'échec est reproductible (2 fois sur 2).
    - Le même script, avec le **même `dist`** servi depuis un dossier neutre, passe ses 6 cellules `dist` (2 fois sur 2), tout comme le build de référence Dark et celui du LOT 3. Ses cellules Cloudflare échouent faute de dossiers `cloudflare-*.local`.
    - **Conclusion :** l'échec dépend du répertoire d'exécution, pas du build ; le LOT 4 ne change aucun JavaScript du carrousel.
