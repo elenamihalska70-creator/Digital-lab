@@ -45,13 +45,16 @@ import {
 import { getTaxMention } from "./config/taxMention";
 import { groupServicesByPole } from "./config/servicePoles";
 import { buildQuoteMailto } from "./utils/quoteMailto";
+import { applyRouteLock } from "./theme/theme.js";
+import ThemeToggle from "./theme/ThemeToggle.jsx";
+import { lightModeEnabled } from "./config/theme.js";
 
 const auditLandingPath = "/audit-site-web";
 const legalNoticePath = "/mentions-legales";
 const privacyPolicyPath = "/politique-de-confidentialite";
-// Owner-approved planned publication: 2026-11-27; the mandatory date gate rejects future dates.
+// Owner-approved publication (Light Mode release, LOT DL-THEME-07, dl-theme paragraph): 2026-12-18; the mandatory date gate rejects future dates.
 // Set a reviewed, fixed ISO date and matching browser assertion before release; never derive it at build time.
-const PRIVACY_POLICY_LAST_UPDATED = "2026-11-27";
+const PRIVACY_POLICY_LAST_UPDATED = "2026-12-18";
 const frenchMonths = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const formatFrenchDate = (isoDate) => {
   const [year, month, day] = isoDate.split("-").map(Number);
@@ -1926,6 +1929,9 @@ function ProjectModal({ project, onClose, isEnglish = false }) {
     }
 
     const previousOverflow = document.body.style.overflow;
+    // LOT DL-THEME-03 (owner decision): focus goes back to the trigger on closing, only where the theme mechanism is
+    // enabled (preview). The public build (lightModeEnabled = false) keeps its behaviour; this code is removed from it.
+    const trigger = lightModeEnabled ? document.activeElement : null;
 
     document.body.style.overflow = "hidden";
     window.setTimeout(() => closeButtonRef.current?.focus(), 0);
@@ -1941,6 +1947,7 @@ function ProjectModal({ project, onClose, isEnglish = false }) {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (lightModeEnabled && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [project, onClose]);
 
@@ -3774,6 +3781,16 @@ function PrivacyPolicyPage({ onNavigate }) {
                   Éléments nécessaires, sans consentement : la mémorisation de votre choix sur votre appareil (stockage local
                   « dl-consent », renouvelé au plus tard tous les 6 mois).
                 </p>
+                {/* LOT DL-THEME-07: shown only where the theme switch exists (lightModeEnabled), so the page always matches the build. */}
+                {lightModeEnabled && (
+                  <p>
+                    Préférence d’affichage, sans consentement : si vous choisissez le thème clair ou le thème sombre avec le
+                    sélecteur « Thème d’affichage », ce choix est mémorisé sur votre appareil (stockage local « dl-theme »),
+                    sans date d’expiration. Rien n’est enregistré tant que vous n’avez pas fait ce choix. Cette préférence
+                    n’est transmise ni à Digital Lab ni à des tiers ; vous pouvez l’effacer en supprimant les données de ce
+                    site dans votre navigateur.
+                  </p>
+                )}
                 <p>
                   Vous pouvez modifier ou retirer votre consentement à tout moment avec le bouton « Gérer les cookies » en bas
                   de page. Le retrait arrête la mesure d’audience et supprime les cookies Google Analytics déposés sur ce site.
@@ -7890,6 +7907,7 @@ function SiteHeader({
               EN
             </a>
           </div>
+          <ThemeToggle isEnglish={isEnglishPath} pathname={pathname} />
           </div>
         </nav>
       </header>
@@ -8052,6 +8070,7 @@ function App() {
 
   useEffect(() => {
     applyPageMetadata(pathname);
+    applyRouteLock(pathname);
     trackPageView();
   }, [pathname]);
 

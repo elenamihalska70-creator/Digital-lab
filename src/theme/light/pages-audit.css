@@ -1,0 +1,129 @@
+/* DL-THEME-06 (part 2): the Audit landing page in Light (Prisme P1, soft), and the AuditFooterReminder that follows it.
+   Priority (owner decision of 14/12/2026): readability — the LOT 2 base already turns the .section backgrounds and the
+   premium cards light, but the Dark texts stayed white or lavender on them (80 contrast defects). Contents, links,
+   tracking, the audit funnel and the external app link are untouched (CSS only).
+   Every selector starts with :root[data-theme="light"]: nothing applies to the Dark rendering (App.css is frozen).
+   Colours come from tokens.css only. No blur.
+   Intentional Dark exception: the preview video of the audit card (.project-media, .hover-preview-*) keeps its content;
+   the card around it is the LOT 2 light premium card. */
+
+/* ---------- Page and hero: --bg, the drifting violet decor removed ---------- */
+:root[data-theme="light"] main.audit-page {
+  color: var(--text);
+  background: var(--bg);
+}
+
+:root[data-theme="light"] main.audit-page .case-bg {
+  display: none;
+}
+
+/* Intentional Dark media island: restore the white inherited from the Dark body.
+   Literal colour exception, as for the Glass Cubes island; no media content changes. */
+:root[data-theme="light"] main.audit-page .audit-video-media {
+  color: #ffffff;
+  color-scheme: normal;
+}
+
+/* ---------- Text: headings in --ink, running text in --text (buttons and the video media excluded) ---------- */
+:root[data-theme="light"] main.audit-page :is(h1, h2, h3):not(.section-heading *, .btn *, .project-media *) {
+  color: var(--ink);
+  text-shadow: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-theme="light"] main.audit-page :is(p, li):not(.section-heading *, .btn *, .project-media *) {
+  color: var(--text);
+  text-shadow: none;
+}
+
+/* Kickers of the cards and panels */
+:root[data-theme="light"] main.audit-page :is(.audit-info-card > span, .audit-positioning-panel span, .audit-data-grid span) {
+  color: var(--accent);
+}
+
+/* ---------- Hero: breadcrumb, offer badge, trust points, notes, links ---------- */
+:root[data-theme="light"] main.audit-page .audit-breadcrumb {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] main.audit-page .audit-breadcrumb a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme="light"] main.audit-page .audit-breadcrumb a:hover {
+  color: var(--accent);
+}
+
+/* Offer badge: the indigo tag pair (5.6:1), no glow */
+:root[data-theme="light"] main.audit-page .audit-offer-badge {
+  color: var(--tag-ink);
+  border-color: transparent;
+  background: var(--tag-bg);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.audit-page .audit-trust-points li {
+  color: var(--text);
+  border-color: var(--edge);
+  background: var(--surface);
+}
+
+/* Check marks: --accent disc, white glyph (7.3:1) */
+:root[data-theme="light"] main.audit-page .audit-trust-points li > span {
+  color: var(--btn-fg);
+  background: var(--accent);
+}
+
+:root[data-theme="light"] main.audit-page .audit-beta-note {
+  color: var(--muted);
+}
+
+/* Link to the external audit app (PE-08: browser blue in Dark, kept there) */
+:root[data-theme="light"] main.audit-page .audit-secondary-link a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+:root[data-theme="light"] main.audit-page .audit-secondary-link a:hover {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Signals and ecosystem tags ---------- */
+:root[data-theme="light"] main.audit-page :is(.audit-chip-grid span, .audit-ecosystem-card > span) {
+  color: var(--tag-ink);
+  border-color: transparent;
+  background: var(--tag-bg);
+}
+
+/* ---------- Data cards: were dark glass-like panels, now white cards ---------- */
+/* These Dark cards have no layout border. The LOT 2 generic 1px border added
+   2px per row (4px desktop / 6px mobile). Draw the edge inside the existing box. */
+:root[data-theme="light"] main.audit-page :is(.audit-info-card, .audit-positioning-panel, .audit-ecosystem-card) {
+  border-width: 0;
+  box-shadow: inset 0 0 0 1px var(--edge), var(--sh);
+}
+
+:root[data-theme="light"] main.audit-page .audit-data-grid article {
+  border-color: transparent;
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+  box-shadow: var(--sh);
+}
+
+/* ---------- Footer reminder after the Audit page: --band panel ---------- */
+:root[data-theme="light"] main.audit-page + .audit-footer-reminder .audit-footer-reminder-inner {
+  border-color: var(--edge);
+  background: var(--band);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.audit-page + .audit-footer-reminder h2 {
+  color: var(--ink);
+  text-shadow: none;
+}

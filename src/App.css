@@ -13339,6 +13339,11 @@ video[data-hover-preview] {
 .sm-hero .sm-hero-actions .btn-primary { background:linear-gradient(110deg,#6e2ad4,#8e35d4); }
 @media(min-width:1101px) {
   .sm-hero .sm-reassure { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+  /* A11Y-SM-01 (owner-approved exception to the Dark freeze, 18/12/2026): the caption sat on the bright reflections of
+     the scene (min 1.84:1). It is anchored in the solid dark band under the scene: -64px = .sm-hero padding-bottom (72px)
+     minus 8px, relative to .case-shell. 100cqw keeps it centred under the figure; padding-bottom keeps the figure's height. */
+  .sm-hero .sm-hero-visual { container-type:inline-size; padding-bottom:31px; }
+  .sm-hero .sm-hero-visual figcaption { position:absolute; bottom:-64px; width:100cqw; margin:0; }
 }
 @media(max-width:1100px) {
   .sm-hero { background-image:none; }

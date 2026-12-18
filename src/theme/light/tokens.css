@@ -1,0 +1,59 @@
+/* DL-THEME-02: Light tokens, Prisme P1 « Indigo lumineux », soft version (prototypes/light-mode-prisme-02/prisme.css,
+   blocks [data-v="p1"] and [data-v="p1"][data-soft]). Defined under the Light attribute only: nothing applies to
+   the Dark rendering. No color-scheme is declared for Dark on purpose (native controls must stay as they are). */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --bg: #F0F3F9;
+  --band: #E7ECF5;
+  --surface: #FFFFFF;
+  --surface-2: #FAFBFF;
+  --card-fill: linear-gradient(180deg, #FFFFFF 0%, #FAFBFF 100%);
+  --ink: #121535;
+  --text: #363A57;
+  --muted: #555A75;
+
+  /* Accent, links, focus, borders, tags */
+  --accent: #3D45C9;
+  --link: #343CB8;
+  --focus: #3D45C9;
+  --edge: #DCE2EE;
+  --control: #7E86A6;
+  --tag-bg: #E6EAFD;
+  --tag-ink: #323AAE;
+
+  /* Primary button (P1) */
+  --btn: #4B4FE8;
+  --btn-h: #5B5EF2;
+  --btn-a: #3F3CBB;
+  --btn-fg: #FFFFFF;
+  --btn-hi: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  /* Depth, soft version */
+  --btn-glow: 0 1px 2px rgba(30, 32, 120, 0.2), 0 7px 18px -10px rgba(75, 79, 232, 0.5);
+  --btn-glow-h: 0 1px 2px rgba(30, 32, 120, 0.2), 0 12px 26px -10px rgba(91, 94, 242, 0.57), 0 0 0 4px rgba(91, 94, 242, 0.1);
+  --sh: 0 1px 1px rgba(18, 21, 53, 0.035), 0 3px 8px -3px rgba(18, 21, 53, 0.056), 0 20px 38px -26px rgba(40, 52, 150, 0.21);
+  --sh-h: 0 1px 2px rgba(18, 21, 53, 0.045), 0 28px 56px -30px rgba(52, 62, 205, 0.34), 0 14px 30px -22px rgba(14, 117, 182, 0.21);
+  --halo: 0.55;
+  --halo-blur: 24px;
+  --lift: -3px;
+  --prism-edge: linear-gradient(90deg, #29B5DA 0%, #5F7BF3 48%, #C977C9 100%);
+
+  /* Hero island framing: defined here, used in LOT DL-THEME-04 only */
+  --hero-btn-glow: 0 9px 30px -8px rgba(110, 114, 255, 0.57);
+  --hero-sh: 0 26px 54px -40px rgba(30, 40, 120, 0.42);
+
+  /* Chrome (LOT DL-THEME-03): header surface and scrims, no blur. The header is opaque: at .86 (planned value),
+     without blur, the dark Hero island showed through it (grey band, ghosted headline in the compact state). */
+  --header-bg: #FFFFFF;
+  --scrim: rgba(18, 21, 53, 0.35);
+  --scrim-strong: rgba(18, 21, 53, 0.45);
+  --scrim-modal: rgba(18, 21, 53, 0.55);
+
+  /* Functional states (LOT DL-THEME-05, owner decision of 14/12/2026): errors and confirmations of the estimator,
+     the repair diagnostic and the copy buttons. Text contrast on --surface / --band: 6.52:1 / 5.50:1 (--danger),
+     5.87:1 / 4.96:1 (--success). Always paired with a text message, never the color alone. */
+  --danger: #B4232F;
+  --success: #11734A;
+}

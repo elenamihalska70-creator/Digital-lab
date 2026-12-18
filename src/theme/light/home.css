@@ -1,0 +1,333 @@
+/* DL-THEME-04: homepage FR / EN in Light (Prisme P1, soft). Scope: main.home-page sections owned by this LOT.
+   Every selector starts with :root[data-theme="light"]: nothing applies to the Dark rendering.
+   Never targeted: the Hero island (.hero--glass and descendants), the estimator and contact components (LOT 5),
+   product screenshots and video frames (kept dark on purpose: they are illustrations), the chrome (LOT 3).
+   Colours come from tokens.css only. No blur. G2 (.home-page hover / focus glow) is replaced by Prisme states here,
+   with selectors of higher specificity than the G2 ones (no !important). */
+
+/* ---------- Section backgrounds: --bg, with two soft --band chapters (maquette: Projects and FAQ on --band) ---------- */
+:root[data-theme="light"] main.home-page :is(.projects-section, .method-section, .faq-section) {
+  background: linear-gradient(180deg, var(--bg) 0, var(--band) 96px, var(--band) calc(100% - 96px), var(--bg) 100%);
+}
+
+/* ---------- Text inside this LOT's sections (section headings stay with the LOT 2 base rules) ---------- */
+:root[data-theme="light"] main.home-page :is(.brand-story-section, .audit-spotlight-section, .services-section, .ai-transformation-section, .projects-section, .articles-section, .method-section, .about-section, .trust-section, .proof-section, .improvements-section, .included-section) :is(h2, h3, strong):not(.section-heading *, .btn *, .hero--glass *) {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+:root[data-theme="light"] main.home-page :is(.brand-story-section, .audit-spotlight-section, .services-section, .ai-transformation-section, .projects-section, .articles-section, .method-section, .about-section, .trust-section, .proof-section, .improvements-section, .included-section) :is(p, li, small):not(.section-heading *, .btn *, .hero--glass *) {
+  color: var(--text);
+  text-shadow: none;
+}
+
+/* Kickers and eyebrows */
+:root[data-theme="light"] main.home-page :is(.ai-lab-kicker, .ai-transformation-eyebrow, .ai-roadmap-heading > span, .proof-stack-panel > div > span) {
+  color: var(--accent);
+  text-shadow: none;
+}
+
+/* Secondary text */
+:root[data-theme="light"] main.home-page :is(.ai-lab-technologies, .ai-lab-technologies span, .ai-roadmap-note, .roadmap-mini-card > span, .project-body small, .blog-topics, .solution-summary-copy > span) {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] main.home-page .ai-roadmap-note {
+  border-color: var(--edge);
+}
+
+/* Links inside cards */
+:root[data-theme="light"] main.home-page :is(.service-learn-more, .ai-transformation-link, .blog-read-link, .project-detail-button) {
+  color: var(--link);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] main.home-page :is(.service-learn-more, .ai-transformation-link, .blog-read-link, .project-detail-button):hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:root[data-theme="light"] main.home-page .blog-entry h3 a {
+  color: var(--ink);
+}
+
+/* ---------- Card icons and step markers: --tag-bg disc, --accent glyph (the method and workflow sequences are real) ---------- */
+:root[data-theme="light"] main.home-page :is(.method-step-icon, .trust-icon, .improvement-icon, .included-icon, .proof-icon, .solution-icon, .audit-benefit-list li > span, .method-step-marker > span, .proof-workflow-step > span) {
+  border: 1px solid var(--edge);
+  background: var(--tag-bg);
+  box-shadow: none;
+  color: var(--accent);
+  text-shadow: none;
+}
+
+/* Service icons in the category groups (« Sites web & SEO »…), validated by the owner on 14/12/2026: the --tag-bg
+   tile lacked presence. Indigo --btn in every state (rest, hover, open), white glyph (5.86:1), no halo, no glass;
+   size and layout unchanged. The other icon tiles of the page keep --tag-bg. */
+:root[data-theme="light"] main.home-page .services-section .solution-icon,
+:root[data-theme="light"] main.home-page .services-section .service-accordion-card:is(:hover, [open]) .solution-icon {
+  border-color: transparent;
+  background: var(--btn);
+  box-shadow: var(--btn-hi);
+  color: var(--btn-fg);
+}
+
+/* Final reassurance ticks: the indigo of the primary button */
+:root[data-theme="light"] main.home-page :is(.method-reassurance > span, .proof-highlight > span) {
+  border-color: transparent;
+  background: var(--btn);
+  box-shadow: var(--btn-glow);
+  color: var(--btn-fg);
+}
+
+/* Timeline lines */
+:root[data-theme="light"] main.home-page :is(.method-timeline, .proof-workflow)::before {
+  background: linear-gradient(90deg, transparent, var(--edge) 8%, var(--edge) 92%, transparent);
+  box-shadow: none;
+}
+
+/* ---------- Pills and tags ---------- */
+:root[data-theme="light"] main.home-page :is(.badge-pill, .project-card .tags span, .proof-stack > span, .included-reassurance span, .ai-lab-status) {
+  border: 1px solid var(--edge);
+  background: var(--tag-bg);
+  box-shadow: none;
+  color: var(--tag-ink);
+  text-shadow: none;
+  backdrop-filter: none;
+}
+
+/* ---------- Surfaces that were Dark panels ---------- */
+:root[data-theme="light"] main.home-page .included-reassurance {
+  border: 1px solid var(--edge);
+  background: var(--card-fill);
+  box-shadow: var(--sh);
+}
+
+/* The article is a list entry in Dark (top rule, no card): same structure, rule in --edge */
+:root[data-theme="light"] main.home-page .blog-entry {
+  border-top-color: var(--edge);
+}
+
+/* Video frame of the AI transformation: the frame and its media stay as they are; only the heavy Dark drop
+   shadow (0 38px 110px black at 48 %) is replaced by the Prisme raised shadow. */
+:root[data-theme="light"] main.home-page .ai-transformation-video-frame {
+  box-shadow: var(--sh-h);
+}
+
+/* ---------- Services: groups, accordions (G2 hover / open replaced), details ---------- */
+:root[data-theme="light"] main.home-page .service-pole {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.home-page .services-section .service-accordion-card {
+  border: 1px solid transparent;
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+  box-shadow: var(--sh);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main.home-page .services-section .service-accordion-card::before {
+  content: none;
+}
+
+:root[data-theme="light"] main.home-page .services-section .service-accordion-card:is(:hover, [open]) {
+  border-color: transparent;
+  background:
+    var(--card-fill) padding-box,
+    var(--prism-edge) border-box;
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] main.home-page .services-section .service-accordion-card:is(:hover, [open])::after {
+  content: none;
+}
+
+:root[data-theme="light"] main.home-page .solution-toggle {
+  border-color: var(--control);
+  background: var(--surface);
+}
+
+:root[data-theme="light"] main.home-page .solution-toggle::before,
+:root[data-theme="light"] main.home-page .solution-toggle::after {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.home-page .service-sales-grid article {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.home-page .service-sales-grid article > span {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main.home-page .solution-detail-copy li {
+  border-color: var(--edge);
+  background: var(--surface-2);
+}
+
+:root[data-theme="light"] main.home-page .service-gallery-dots button {
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.home-page .service-gallery-dots button:is([aria-current="true"], [aria-pressed="true"], .is-active) {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* ---------- Projects: G2 hover / focus replaced by the Prisme card states; repeated CTA secondary ---------- */
+:root[data-theme="light"] main.home-page .projects-section .project-card:hover {
+  border-color: transparent;
+  background:
+    var(--card-fill) padding-box,
+    var(--prism-edge) border-box;
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] main.home-page .projects-section .project-card:hover::after {
+  opacity: 0;
+}
+
+/* « Voir le projet » / « Voir la vidéo »: secondary in Light only (owner decision, 12/12/2026) */
+:root[data-theme="light"] main.home-page .project-link {
+  border: 0;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--control), var(--sh);
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main.home-page .project-link:hover {
+  box-shadow: inset 0 0 0 1.5px var(--ink), var(--sh-h);
+}
+
+:root[data-theme="light"] main.home-page .project-link::before {
+  content: none;
+}
+
+/* The audit card keeps the commercial action as the primary indigo button */
+:root[data-theme="light"] main.home-page .project-link[href*="homepage_portfolio"] {
+  background: var(--btn);
+  box-shadow: var(--btn-hi), var(--btn-glow);
+  color: var(--btn-fg);
+}
+
+:root[data-theme="light"] main.home-page .project-link[href*="homepage_portfolio"]:hover {
+  background: var(--btn-h);
+  box-shadow: var(--btn-hi), var(--btn-glow-h);
+}
+
+/* ---------- FAQ: the G2 light band rewritten with the tokens; open item with the prismatic edge ---------- */
+:root[data-theme="light"] main.home-page .faq-section .faq-item {
+  border: 1px solid transparent;
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] main.home-page .faq-section .faq-item:hover {
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--control), var(--control)) border-box;
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] main.home-page .faq-section .faq-item[open] {
+  border: 1px solid transparent;
+  background:
+    var(--card-fill) padding-box,
+    var(--prism-edge) border-box;
+}
+
+:root[data-theme="light"] main.home-page .faq-section .faq-item summary,
+:root[data-theme="light"] main.home-page .faq-section .faq-item:hover summary {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main.home-page .faq-section .faq-item summary::after,
+:root[data-theme="light"] main.home-page .faq-section .faq-item:hover summary::after {
+  border-color: var(--accent);
+  background: var(--tag-bg);
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main.home-page .faq-section .faq-item[open] summary::after {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--btn-fg);
+}
+
+:root[data-theme="light"] main.home-page .faq-section .faq-item p {
+  color: var(--text);
+}
+
+/* ---------- Keyboard focus on a FAQ or accordion header: both cards clip their overflow, so the base double ring
+   drawn around the summary would show as a single line across the card. The ring moves to the whole card. ---------- */
+:root[data-theme="light"] main.home-page :is(.faq-section .faq-item, .services-section .service-accordion-card) > summary:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+@supports selector(:has(*)) {
+  :root[data-theme="light"] main.home-page :is(.faq-section .faq-item, .services-section .service-accordion-card):has(> summary:focus-visible) {
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--focus), var(--sh-h);
+  }
+}
+
+/* ---------- Keyboard focus inside a card: same Prisme state as hover, never a dark G2 glow ---------- */
+@supports selector(:has(*)) {
+  /* One selector per rule: a selector list with :has() is wrapped in :is() by the minifier, which the S4 check reads
+     as an unscoped rule. */
+  :root[data-theme="light"] main.home-page .projects-section .project-card:has(:focus-visible) {
+    border-color: transparent;
+    background:
+      var(--card-fill) padding-box,
+      var(--prism-edge) border-box;
+    box-shadow: var(--sh-h);
+  }
+
+  :root[data-theme="light"] main.home-page .services-section .service-accordion-card:has(:focus-visible) {
+    border-color: transparent;
+    background:
+      var(--card-fill) padding-box,
+      var(--prism-edge) border-box;
+    box-shadow: var(--sh-h);
+  }
+
+  :root[data-theme="light"] main.home-page .projects-section .project-card:has(:focus-visible)::after {
+    opacity: 0;
+  }
+
+  :root[data-theme="light"] main.home-page .services-section .service-accordion-card:has(:focus-visible)::after {
+    content: none;
+  }
+}
+
+/* ---------- Reduced motion: no lift on the elements styled here; states kept ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] main.home-page :is(.project-link, .service-accordion-card, .faq-item, .blog-entry, .project-card):is(*, :hover) {
+    transform: none;
+    transition: none;
+  }
+
+  /* FAQ answer: shown at once (the Dark 360 ms fade-in is not reduced-motion aware) */
+  :root[data-theme="light"] main.home-page .faq-section .faq-item p {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- About: list markers in --accent, without the Dark violet glow ---------- */
+:root[data-theme="light"] main.home-page .about-list li::before {
+  background: var(--accent);
+  box-shadow: none;
+}

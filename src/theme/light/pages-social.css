@@ -1,0 +1,173 @@
+/* DL-THEME-06 (part 2): the Social Media page in Light (Prisme P1, soft), outside the LOT 5 blocks (estimator and
+   .sm-request, untouched here).
+   Owner decisions of 14/12/2026: the Hero (.sm-hero) stays a Dark island with its original raster scene — neither the
+   image nor the hero rules are changed — and a visual transition leads to the light sections. Photos, phone mockups,
+   their badges and shades are intentional Dark exceptions (content untouched).
+   Every selector starts with :root[data-theme="light"]: nothing applies to the Dark rendering (App.css is frozen).
+   Colours come from tokens.css only. No blur. The --sm-* variables are redefined on the light sections only (never on
+   the Hero island nor on .sm-request); the rules that use one variable both as a text colour and as a badge background
+   are then set one by one. */
+
+/* ---------- Page: --bg (the Hero keeps its own dark background and scene) ---------- */
+:root[data-theme="light"] main.case-page.sm-page {
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* ---------- Variables, light sections only ---------- */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) {
+  --sm-violet: var(--accent);
+  --sm-violet-soft: var(--tag-bg);
+  --sm-line: var(--edge);
+  --sm-text-2: var(--text);
+  --sm-text-3: var(--muted);
+  /* --sm-mint is kept: it is used as a light badge background with dark text; its text uses become --success below */
+}
+
+/* ---------- Transition from the Hero island: a prismatic seam, then a short --band fade into --bg ---------- */
+:root[data-theme="light"] main.sm-page .sm-hero + .sm-section {
+  background:
+    var(--prism-edge) top / 100% 3px no-repeat,
+    linear-gradient(180deg, var(--band) 3px, var(--bg) 160px);
+}
+
+/* ---------- Chapters on --band: the personas and the plans (#formules) ---------- */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request):has(> .case-shell > .sm-personas) {
+  background: linear-gradient(180deg, var(--bg) 0, var(--band) 72px, var(--band) calc(100% - 72px), var(--bg) 100%);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section#formules {
+  background: linear-gradient(180deg, var(--bg) 0, var(--band) 72px, var(--band) calc(100% - 72px), var(--bg) 100%);
+}
+
+/* The Reels section loses its pink radial glow */
+:root[data-theme="light"] main.sm-page .sm-section.sm-reels {
+  background: var(--bg);
+}
+
+/* ---------- Text ---------- */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-section-heading h2, .sm-benefit h3, .sm-method h3, .sm-included h3, .sm-reels-offer h3, .sm-demo-card h3, .sm-plan h3, .sm-plan-price, .sm-volumes dd, .sm-reels-offer p.sm-reels-price, .sm-calendar strong, .sm-faq-item summary) {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-section-heading p.sm-tax-note {
+  color: var(--muted);
+}
+
+/* Kickers and small titles: --accent (the variable --sm-violet-soft is now a background tint) */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-eyebrow, .sm-calendar span, .sm-report h4) {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-eyebrow::before {
+  background: var(--accent);
+}
+
+/* Check marks and confirmations in --success (the mint was meant for a dark background) */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-launch-band strong, .sm-demo-status) {
+  color: var(--success);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-check-list li::before {
+  color: var(--success);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-check-list.is-muted li::before {
+  color: var(--muted);
+}
+
+/* Links: --link, underlined */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) a:not(.btn) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) a:not(.btn):hover {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Cards: white, 1px edge drawn by background layers ---------- */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-benefit, .sm-method li, .sm-included article, .sm-plan, .sm-reels-offer, .sm-demo-card, .sm-faq-item) {
+  border-color: transparent;
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+  box-shadow: var(--sh);
+}
+
+/* Recommended plan: prismatic edge (plan) and an indigo tag */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-plan.is-featured {
+  border-color: transparent;
+  background:
+    var(--card-fill) padding-box,
+    var(--prism-edge) border-box;
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-plan-badge, .sm-method-when) {
+  color: var(--tag-ink);
+  background: var(--tag-bg);
+}
+
+/* Persona cards were already white in Dark: only the heavy black shadow changes */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-persona {
+  box-shadow: var(--sh-h);
+}
+
+/* Inner tiles of the plans and of the monthly example */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-volumes div, .sm-calendar li) {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-launch-band {
+  border-color: var(--edge);
+  background: var(--surface);
+}
+
+/* ---------- FAQ: aligned on the homepage FAQ (LOT 4) ---------- */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-faq-item:hover {
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--control), var(--control)) border-box;
+  box-shadow: var(--sh-h);
+}
+
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-faq-item[open] {
+  background:
+    var(--card-fill) padding-box,
+    var(--prism-edge) border-box;
+}
+
+/* As in LOT 4: a summary ring is clipped inside the card and crosses the
+   open answer. Put the double keyboard ring around the whole FAQ card. */
+:root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-faq-item > summary:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+@supports selector(:has(*)) {
+  :root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) .sm-faq-item:has(> summary:focus-visible) {
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--focus), var(--sh-h);
+  }
+}
+
+/* ---------- Reduced motion: no lift on the cards styled here; hover and open states are kept ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] main.sm-page .sm-section:not(.sm-request) :is(.sm-benefit, .sm-plan, .sm-reels-offer, .sm-demo-card, .sm-faq-item, .sm-persona):is(*, :hover) {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Dark exceptions: the Hero island, the photos and the Reels phones keep the Dark inherited values ---------- */
+/* Exception to "no hard-coded colour": the colour the Dark page gives them (main.case-page), so that their rendering
+   stays identical to the Dark one (checked by check:theme:light:pages P5). */
+:root[data-theme="light"] main.sm-page :is(.sm-hero, .sm-photo, .sm-reels-visual) {
+  color: #ffffff;
+  color-scheme: normal;
+}
