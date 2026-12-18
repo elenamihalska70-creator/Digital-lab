@@ -52,9 +52,9 @@ import { lightModeEnabled } from "./config/theme.js";
 const auditLandingPath = "/audit-site-web";
 const legalNoticePath = "/mentions-legales";
 const privacyPolicyPath = "/politique-de-confidentialite";
-// Owner-approved planned publication: 2026-11-27; the mandatory date gate rejects future dates.
+// Owner-approved publication (Light Mode release, LOT DL-THEME-07, dl-theme paragraph): 2026-12-18; the mandatory date gate rejects future dates.
 // Set a reviewed, fixed ISO date and matching browser assertion before release; never derive it at build time.
-const PRIVACY_POLICY_LAST_UPDATED = "2026-11-27";
+const PRIVACY_POLICY_LAST_UPDATED = "2026-12-18";
 const frenchMonths = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const formatFrenchDate = (isoDate) => {
   const [year, month, day] = isoDate.split("-").map(Number);
