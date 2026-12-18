@@ -1,0 +1,132 @@
+/* DL-THEME-06 (part 1): interior pages built on the case-* layout, in Light (Prisme P1, soft).
+   Scope: main.case-page without .sm-page — the four service pages, the four case studies, the blog index and the
+   blog article shell — and the back button of main.legal-page. The Social Media page (main.case-page.sm-page) and
+   the Audit page are part 2: never targeted here. The estimator, contact and .sm-request blocks stay with LOT 5.
+   Every selector starts with :root[data-theme="light"]: nothing applies to the Dark rendering (App.css is frozen).
+   Colours come from tokens.css only. No blur. No JSX change.
+   Intentional Dark exception: the project media (.case-media and its video / image) keeps its content and its own
+   dark backdrop; only its frame (border, drop shadow) is adapted. */
+
+/* ---------- Page: --bg, the drifting violet decor removed ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) {
+  color: var(--text);
+  background: var(--bg);
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-bg,
+:root[data-theme="light"] main.legal-page .case-bg {
+  display: none;
+}
+
+/* ---------- Text: headings in --ink, running text in --text (media and buttons excluded) ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) :is(h1, h2, h3, strong):not(.btn *, .case-media *) {
+  color: var(--ink);
+  text-shadow: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) :is(p, li, td):not(.btn *, .case-media *) {
+  color: var(--text);
+  text-shadow: none;
+}
+
+/* Kickers: hero, panels, CTA panel and the section headings that sit directly in .case-shell */
+:root[data-theme="light"] main.case-page:not(.sm-page) :is(.case-hero-copy > span, .case-panel > span, .case-cta-panel > span, .case-shell > span) {
+  color: var(--accent);
+  text-shadow: none;
+}
+
+/* ---------- Bands: the two chapters with their own heading (use cases, related projects) on --band ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-section:has(> .case-shell > .case-detail-grid) {
+  background: linear-gradient(180deg, var(--bg) 0, var(--band) 72px, var(--band) calc(100% - 72px), var(--bg) 100%);
+}
+
+/* ---------- Back button: secondary style ---------- */
+:root[data-theme="light"] main:is(.case-page:not(.sm-page), .legal-page) .back-button {
+  color: var(--ink);
+  border-color: var(--control);
+  background: var(--surface);
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] main:is(.case-page:not(.sm-page), .legal-page) .back-button:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--sh-h);
+}
+
+/* The rules above outrank the base focus ring (box-shadow): restore it */
+:root[data-theme="light"] main:is(.case-page:not(.sm-page), .legal-page) .back-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--focus);
+}
+
+/* ---------- Panels: opaque white cards, 1px edge drawn by background layers, no glass ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-panel {
+  border-color: transparent;
+  background:
+    var(--card-fill) padding-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+  box-shadow: var(--sh);
+  backdrop-filter: none;
+}
+
+/* Lists: --accent dot, no glow */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-list li::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* Technology tags of the case studies */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-stack span {
+  color: var(--tag-ink);
+  border-color: transparent;
+  background: var(--tag-bg);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-stack span:hover {
+  border-color: var(--accent);
+  background: var(--tag-bg);
+  box-shadow: none;
+}
+
+/* ---------- Final call to action: --band panel with the prismatic top rule (as the LOT 5 contact panel) ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-cta-panel {
+  border-color: var(--edge);
+  background:
+    var(--prism-edge) top / 100% 3px no-repeat,
+    var(--band);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* ---------- Links in running text (PE-09: the Dark leaves them in the browser blue; fixed here in Light only) ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-section :is(.case-panel, p) > a:not(.btn) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-section :is(.case-panel, p) > a:not(.btn):hover {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Project media: content untouched, frame adapted ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .case-media {
+  color: #ffffff; /* exception to "no hard-coded colour": the Dark colour the media inherits, kept so the media is unchanged */
+  color-scheme: normal; /* the Dark value: the native video controls keep their Dark rendering */
+  border-color: var(--edge);
+  box-shadow: var(--sh-h);
+}
+
+/* ---------- Reduced motion: no lift, no transition; hover and focus states are kept ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] main:is(.case-page:not(.sm-page), .legal-page) :is(.back-button, .case-stack span),
+  :root[data-theme="light"] main:is(.case-page:not(.sm-page), .legal-page) :is(.back-button, .case-stack span):hover {
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,134 @@
+/* DL-THEME-06 (part 1): editorial pages in Light (Prisme P1, soft) — the blog (index, article, and the article list
+   shown on the service pages) and the two legal pages. The page surface, headings and back button come from
+   pages-case.css. Every selector starts with :root[data-theme="light"]: nothing applies to the Dark rendering
+   (App.css and BlogPages.css are frozen). Colours come from tokens.css only. No blur.
+   Kept as they are: the reading width, the #cookies anchor and every scroll-margin-top. */
+
+/* ---------- Blog: breadcrumbs, kickers, entries ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-breadcrumbs {
+  color: var(--muted);
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) p.blog-topics {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-entry {
+  border-top-color: var(--edge);
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-entry h3 a {
+  color: var(--ink);
+}
+
+/* Links: --link, underlined (the Dark relies on the browser underline; the colour is the only change) */
+:root[data-theme="light"] main.case-page:not(.sm-page) :is(.blog-breadcrumbs, .blog-reading, .blog-entry) a:not(.btn) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) :is(.blog-breadcrumbs, .blog-reading, .blog-entry) a:not(.btn):hover {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* The entry title keeps --ink and gains the underline on hover only (as in Dark) */
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-entry h3 a:not(.btn) {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-entry h3 a:not(.btn):hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ---------- Article reading column ---------- */
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-reading {
+  color: var(--text);
+}
+
+/* Table: --band header, --edge rules */
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-table-scroll :is(th, td) {
+  border-color: var(--edge);
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-table-scroll th {
+  color: var(--ink);
+  background: var(--band);
+}
+
+:root[data-theme="light"] main.case-page:not(.sm-page) .blog-table-scroll td {
+  background: var(--surface);
+}
+
+/* Summary and "go further" asides: white, --accent left rule */
+:root[data-theme="light"] main.case-page:not(.sm-page) :is(.blog-summary, .blog-related) {
+  border-left-color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--sh);
+}
+
+/* ---------- Legal pages ---------- */
+:root[data-theme="light"] main.legal-page {
+  color: var(--text);
+  background: var(--bg);
+}
+
+:root[data-theme="light"] main.legal-page .legal-panel {
+  border-color: var(--edge);
+  background:
+    var(--prism-edge) top / 100% 3px no-repeat,
+    var(--surface);
+  box-shadow: var(--sh);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] main.legal-page .legal-panel > span {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main.legal-page :is(.legal-panel h1, .legal-grid h2, .legal-grid h3, .legal-grid strong) {
+  color: var(--ink);
+}
+
+:root[data-theme="light"] main.legal-page .legal-grid :is(p, ul, li) {
+  color: var(--text);
+}
+
+:root[data-theme="light"] main.legal-page .legal-grid li::marker {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] main.legal-page .legal-grid article {
+  border-color: var(--edge);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] main.legal-page .legal-grid article:hover {
+  border-color: var(--edge);
+  box-shadow: var(--sh);
+}
+
+:root[data-theme="light"] main.legal-page .legal-grid a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme="light"] main.legal-page .legal-grid a:hover {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Reduced motion: the Dark card lift is removed; the hover shadow stays ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] main.legal-page .legal-grid article,
+  :root[data-theme="light"] main.legal-page .legal-grid article:hover {
+    transform: none;
+    transition: none;
+  }
+}
