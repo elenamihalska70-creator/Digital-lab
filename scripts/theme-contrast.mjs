@@ -11,6 +11,13 @@
 //     made transparent, its box captured, and the text colour compared with the 5th and 95th luminance percentiles.
 //     A failure on a background made only of solid colours is never overturned.
 // M4: attribution to LOTs 3 to 6 (global chrome only for LOT 3; a header or nav inside main belongs to the page).
+// M3g (LOT DL-THEME-07, glyphArbitrate): glyph-level arbitration of text painted with a gradient (background-clip: text)
+//     or drawn over an image, where M3 is unreliable (the computed colour of gradient text is transparent; the box
+//     percentiles mix the background around the letters). Two shots of the element: text shown, then text hidden
+//     (text-shadow kept, so a halo counts as background). For each character of the element's own text, the core pixels
+//     covered by the glyph are compared with the pixels behind them: solid text = computed colour against the background
+//     pixel; gradient text = rendered pixel against the background pixel. The character's median is kept, and the item's
+//     ratio is the lowest character median. Rendering is never changed in the product: styles exist in the test browser.
 
 export const LOT3_CHROME = ".navbar-frame, .navbar, #site-navigation, .footer, [class*='consent-'], .mobile-sticky-cta, .scroll-progress, .project-modal-overlay, .project-modal";
 
@@ -113,6 +120,10 @@ export function measureInPage({ route, roots = "body", exclude = ".hero--glass",
     if (r.width < 2 || r.height < 2 || cs.visibility !== "visible" || cs.display === "none") continue;
     if (cs.position === "absolute" && cs.clip !== "auto") continue; // visually hidden text
     let hidden = false; for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (parseFloat(s.opacity) < 0.05 || s.display === "none") { hidden = true; break; } } if (hidden) continue;
+    // Gradient text: transparent fill (or colour) with background-clip: text on the element or an ancestor.
+    let clipText = false;
+    const fill = parse(cs.webkitTextFillColor);
+    if ((fill && fill.a === 0) || parse(cs.color)?.a === 0) for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (/text/.test(s.webkitBackgroundClip || "") || /text/.test(s.backgroundClip || "")) { clipText = true; break; } }
     const fg0 = parse(cs.color); if (!fg0) continue;
     const size = parseFloat(cs.fontSize); const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
     const min = large ? 3 : 4.5;
@@ -124,12 +135,12 @@ export function measureInPage({ route, roots = "body", exclude = ".hero--glass",
     const nb = m12(e, r);
     const newRatio = Math.min(...nb.bases.map((b) => cr(over(fg, b), b)));
     const id = `tc${n += 1}`;
-    if (newRatio + 1e-6 < min || (oldRatio !== null && oldRatio + 1e-6 < min) || nb.image) e.setAttribute("data-tc", id);
+    if (newRatio + 1e-6 < min || (oldRatio !== null && oldRatio + 1e-6 < min) || nb.image || clipText) e.setAttribute("data-tc", id);
     else continue; // passes with both measures: not reported
     items.push({
       id, route, where: ctx(e), owner: owner(e), text: e.textContent.trim().replace(/\s+/g, " ").slice(0, 40), color: cs.color, min,
       old: oldRatio === null ? null : Math.round(oldRatio * 100) / 100, oldImage: !!old.image,
-      ratio: Math.round(newRatio * 100) / 100, uncertain: nb.uncertain, image: nb.image,
+      ratio: Math.round(newRatio * 100) / 100, uncertain: nb.uncertain || clipText, image: nb.image, clipText,
       fg: { r: fg.r, g: fg.g, b: fg.b, a: fg.a }, box: { x: r.left, y: r.top, w: r.width, h: r.height },
     });
   }
@@ -149,10 +160,11 @@ export async function pixelArbitrate(tab, helper, items, { maxShots = 400, hideO
     const failsNew = i.ratio + 1e-6 < i.min;
     const oldFails = i.old !== null && i.old + 1e-6 < i.min;
     // Settled by M1 + M2: solid backgrounds only, or nothing to arbitrate.
-    if (!failsNew && !i.image && (!oldFails || !i.uncertain)) { i.verdict = "pass"; i.method = "M1"; continue; }
+    if (!failsNew && !i.image && !i.clipText && (!oldFails || !i.uncertain)) { i.verdict = "pass"; i.method = "M1"; continue; }
     if (failsNew && !i.uncertain) { i.verdict = "confirmed"; i.method = "M1"; continue; }
     const key = sig(i);
-    if (done.has(key)) { Object.assign(i, done.get(key)); continue; }
+    // Not shared for gradient text or text over an image: the background differs from one element to the next.
+    if (done.has(key) && !i.image && !i.clipText) { Object.assign(i, done.get(key)); continue; }
     if (shots >= maxShots) { i.verdict = "undetermined"; i.method = "M3 budget"; continue; }
     shots += 1;
     const res = { method: "M3" };
@@ -188,7 +200,84 @@ export async function pixelArbitrate(tab, helper, items, { maxShots = 400, hideO
       await tab.evaluate(() => document.getElementById("tc-style")?.remove()).catch(() => {});
       res.verdict = "undetermined"; res.error = e.message;
     }
+    // M3g: gradient text and text over an image are settled glyph by glyph (M3 kept in px for the record).
+    if (i.image || i.clipText) {
+      shots += 1;
+      const g = await glyphArbitrate(tab, helper, i, { hideOverlays }).catch((e) => ({ error: e.message }));
+      if (g && g.ratio !== undefined) { res.method = "M3g"; res.pg = g.ratio; res.glyphs = g.chars; res.worst = g.worst; res.verdict = g.ratio + 1e-6 >= i.min ? "pass" : "confirmed"; delete res.error; }
+      else res.glyphError = g?.error ?? "no glyph measured";
+    }
     done.set(key, res); Object.assign(i, res);
   }
   return { items, shots };
+}
+
+// M3g: glyph-level arbitration (see the header). item: { id (data-tc), min, fg, clipText }. Returns { ratio, chars, worst }
+// or null when no character of the element's own text is on screen.
+export async function glyphArbitrate(tab, helper, item, { hideOverlays = true } = {}) {
+  const frame = () => tab.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const prep = await tab.evaluate(([id, hide]) => {
+    const e = document.querySelector(`[data-tc="${id}"]`); if (!e) return null;
+    e.scrollIntoView({ block: "center" });
+    const s = document.createElement("style"); s.id = "tg-style";
+    s.textContent = hide && !e.closest(".navbar-frame, .scroll-progress") ? ".navbar-frame, .navbar, .scroll-progress, .mobile-sticky-cta, .consent-banner { visibility: hidden !important; }" : "";
+    document.head.append(s);
+    // Character boxes (a tight line-height lets them overflow the element's box): the shot covers them all, within the
+    // viewport; a character not entirely on screen is left out.
+    const rects = [];
+    for (const n of e.childNodes) if (n.nodeType === 3) for (let k = 0; k < n.data.length && rects.length < 400; k += 1) {
+      if (/\s/.test(n.data[k])) continue;
+      const rg = document.createRange(); rg.setStart(n, k); rg.setEnd(n, k + 1);
+      const b = [...rg.getClientRects()].find((q) => q.width >= 1 && q.height >= 1 && q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight);
+      if (b) rects.push({ ch: n.data[k], b });
+    }
+    const r = e.getBoundingClientRect();
+    const L = Math.min(r.left, ...rects.map((c) => c.b.left)), T = Math.min(r.top, ...rects.map((c) => c.b.top));
+    const R = Math.max(r.right, ...rects.map((c) => c.b.right)), B = Math.max(r.bottom, ...rects.map((c) => c.b.bottom));
+    const box = { x: Math.max(0, Math.floor(L) - 2), y: Math.max(0, Math.floor(T) - 2) };
+    box.width = Math.min(Math.ceil(R) + 2, innerWidth) - box.x; box.height = Math.min(Math.ceil(B) + 2, innerHeight) - box.y;
+    const chars = rects.map(({ ch, b }) => ({ ch, x: b.left - box.x, y: b.top - box.y, w: b.width, h: b.height }));
+    return { box, chars };
+  }, [item.id, hideOverlays]);
+  const cleanup = () => tab.evaluate(() => { document.getElementById("tg-style")?.remove(); document.getElementById("tg-hide")?.remove(); document.querySelectorAll("[data-tg-clip]").forEach((x) => x.removeAttribute("data-tg-clip")); });
+  if (!prep || prep.box.width < 2 || prep.box.height < 2 || !prep.chars.length) { await cleanup(); return null; }
+  await frame();
+  const shown = await tab.screenshot({ clip: prep.box, animations: "disabled" });
+  await tab.evaluate((id) => {
+    const e = document.querySelector(`[data-tc="${id}"]`);
+    const clip = (x) => { const s = getComputedStyle(x); if (/text/.test(s.webkitBackgroundClip || "") || /text/.test(s.backgroundClip || "")) x.setAttribute("data-tg-clip", ""); };
+    for (let x = e; x; x = x.parentElement) clip(x);
+    e.querySelectorAll("*").forEach(clip);
+    const s = document.createElement("style"); s.id = "tg-hide";
+    s.textContent = `[data-tc="${id}"], [data-tc="${id}"] * { color: transparent !important; -webkit-text-fill-color: transparent !important; caret-color: transparent !important; } [data-tg-clip] { background-image: none !important; background-color: transparent !important; }`;
+    document.head.append(s);
+  }, item.id);
+  await frame();
+  const hidden = await tab.screenshot({ clip: prep.box, animations: "disabled" });
+  await cleanup();
+  const per = await helper.evaluate(async ([A, B, chars, fg, clipText]) => {
+    const load = async (b64) => { const i = new Image(); i.src = `data:image/png;base64,${b64}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return { d: g.getImageData(0, 0, i.width, i.height).data, w: i.width, h: i.height }; };
+    const ia = await load(A), ib = await load(B);
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const out = [];
+    for (const ch of chars) {
+      const px = []; let maxD = 0;
+      for (let y = Math.floor(ch.y); y < Math.min(ia.h, Math.ceil(ch.y + ch.h)); y += 1) for (let x = Math.floor(ch.x); x < Math.min(ia.w, Math.ceil(ch.x + ch.w)); x += 1) {
+        const k = (y * ia.w + x) * 4; const dd = Math.max(Math.abs(ia.d[k] - ib.d[k]), Math.abs(ia.d[k + 1] - ib.d[k + 1]), Math.abs(ia.d[k + 2] - ib.d[k + 2]));
+        px.push([k, dd]); if (dd > maxD) maxD = dd;
+      }
+      if (maxD < 8) { out.push({ ch: ch.ch, ratio: 1 }); continue; } // the glyph is not distinguishable from its background
+      // Core pixels: solid text 30 % of the largest difference (the colour is known), gradient text 70 % (pixel colour).
+      const ratios = px.filter(([, dd]) => dd >= (clipText ? 0.7 : 0.3) * maxD).map(([k]) => {
+        const br = ib.d[k], bgc = ib.d[k + 1], bb = ib.d[k + 2];
+        const lf = clipText ? lum(ia.d[k], ia.d[k + 1], ia.d[k + 2]) : lum(fg.r * fg.a + br * (1 - fg.a), fg.g * fg.a + bgc * (1 - fg.a), fg.b * fg.a + bb * (1 - fg.a));
+        const lb = lum(br, bgc, bb); const [h, l] = lf > lb ? [lf, lb] : [lb, lf]; return (h + 0.05) / (l + 0.05);
+      }).sort((p, q) => p - q);
+      out.push({ ch: ch.ch, ratio: ratios[Math.floor(ratios.length / 2)] });
+    }
+    return out;
+  }, [shown.toString("base64"), hidden.toString("base64"), prep.chars, item.fg, !!item.clipText]);
+  const sorted = per.slice().sort((p, q) => p.ratio - q.ratio);
+  return { ratio: Math.round(sorted[0].ratio * 100) / 100, chars: per.length, worst: sorted.slice(0, 3).map((p) => `${p.ch}:${Math.round(p.ratio * 100) / 100}`).join(" ") };
 }

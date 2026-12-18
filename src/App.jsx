@@ -3781,6 +3781,16 @@ function PrivacyPolicyPage({ onNavigate }) {
                   Éléments nécessaires, sans consentement : la mémorisation de votre choix sur votre appareil (stockage local
                   « dl-consent », renouvelé au plus tard tous les 6 mois).
                 </p>
+                {/* LOT DL-THEME-07: shown only where the theme switch exists (lightModeEnabled), so the page always matches the build. */}
+                {lightModeEnabled && (
+                  <p>
+                    Préférence d’affichage, sans consentement : si vous choisissez le thème clair ou le thème sombre avec le
+                    sélecteur « Thème d’affichage », ce choix est mémorisé sur votre appareil (stockage local « dl-theme »),
+                    sans date d’expiration. Rien n’est enregistré tant que vous n’avez pas fait ce choix. Cette préférence
+                    n’est transmise ni à Digital Lab ni à des tiers ; vous pouvez l’effacer en supprimant les données de ce
+                    site dans votre navigateur.
+                  </p>
+                )}
                 <p>
                   Vous pouvez modifier ou retirer votre consentement à tout moment avec le bouton « Gérer les cookies » en bas
                   de page. Le retrait arrête la mesure d’audience et supprime les cookies Google Analytics déposés sur ce site.
